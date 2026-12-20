@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Desenhe o limite de uma transa&#231;&#227;o</title>
+  <link rel="stylesheet" href="../assets/caderno.css">
+</head>
+<body id="inicio">
+<a class="skip" href="#conteudo">Ir para o conteúdo</a>
+<header class="masthead"><div class="frame">
+  <a class="brand" href="../index.html#inicio"><strong aria-hidden="true">SD</strong>Caderno</a>
+  <nav class="nav" aria-label="Navegação principal">
+    <a href="../index.html#anotacoes">Notas</a>
+    <a href="../index.html#licoes">Lições</a>
+    <a href="../index.html#revisao">Revisão</a>
+  </nav>
+</div></header>
+<main id="conteudo" class="frame prose standalone">
+  <h1>Desenhe o limite de uma transa&#231;&#227;o</h1>
+  <div class="lesson-content">
+  <p>O caminho de uma requisi&#231;&#227;o passa pela API at&#233; o banco. Se a API executa um d&#233;bito e um cr&#233;dito, as duas mudan&#231;as formam uma &#250;nica opera&#231;&#227;o de neg&#243;cio. Uma transa&#231;&#227;o protege o conjunto e faz com que as mudan&#231;as s&#243; se tornem definitivas no commit.</p>
+  <form class="exercise-form" data-correct="1">
+    <fieldset class="exercise">
+      <legend>O sistema j&#225; executou o d&#233;bito, mas o cr&#233;dito falhou. Qual fluxo garante que a transfer&#234;ncia inteira seja desfeita?</legend>
+      <label class="choice"><input name="answer" type="radio" value="0" data-feedback="O d&#233;bito j&#225; confirmado pode ficar aplicado sozinho." required> Fazer commit antes do cr&#233;dito</label>
+<label class="choice"><input name="answer" type="radio" value="1" data-feedback="O rollback desfaz as mudan&#231;as da transa&#231;&#227;o, incluindo o d&#233;bito." required> Executar ambas na mesma transa&#231;&#227;o</label>
+<label class="choice"><input name="answer" type="radio" value="2" data-feedback="Repetir o d&#233;bito pode aplicar uma cobran&#231;a adicional." required> Repetir apenas a primeira escrita</label>
+<label class="choice"><input name="answer" type="radio" value="3" data-feedback="Registrar o erro deixa o estado do banco como estava ap&#243;s a falha." required> Registrar apenas o erro ocorrido</label>
+      <button type="submit" class="button">Conferir resposta</button>
+      <p class="feedback" role="status"></p>
+    </fieldset>
+  </form>
+  <p class="lesson-links"><a href="../index.html#acid">Abrir anotação</a><a href="../index.html#referencia">Referência rápida</a><a href="https://www.postgresql.org/docs/current/tutorial-transactions.html">PostgreSQL &#183; Transa&#231;&#245;es</a></p>
+  <p>Se quiser explorar outra resposta, leve a situação e sua justificativa ao chat.</p>
+</div>
+  <p class="lesson-links"><a href="../index.html#licoes">Todas as lições</a><a href="../reference/bancos-de-dados.html">Referência para imprimir</a><a href="0002-catalogo-e-cap.html">Próxima lição</a></p>
+</main>
+<script src="../assets/caderno.js"></script>
+</body>
+</html>

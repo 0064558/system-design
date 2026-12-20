@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Roteie a leitura ap&#243;s uma escrita</title>
+  <link rel="stylesheet" href="../assets/caderno.css">
+</head>
+<body id="inicio">
+<a class="skip" href="#conteudo">Ir para o conteúdo</a>
+<header class="masthead"><div class="frame">
+  <a class="brand" href="../index.html#inicio"><strong aria-hidden="true">SD</strong>Caderno</a>
+  <nav class="nav" aria-label="Navegação principal">
+    <a href="../index.html#anotacoes">Notas</a>
+    <a href="../index.html#licoes">Lições</a>
+    <a href="../index.html#revisao">Revisão</a>
+  </nav>
+</div></header>
+<main id="conteudo" class="frame prose standalone">
+  <h1>Roteie a leitura ap&#243;s uma escrita</h1>
+  <div class="lesson-content">
+  <p>Uma requisi&#231;&#227;o entra pela China e grava o perfil no prim&#225;rio em us-east-1, a home region do usu&#225;rio. A r&#233;plica pr&#243;xima recebe as mudan&#231;as de forma ass&#237;ncrona. O fluxo que exibe a atualiza&#231;&#227;o logo ap&#243;s a escrita precisa levar esse atraso em conta.</p>
+  <form class="exercise-form" data-correct="1">
+    <fieldset class="exercise">
+      <legend>Qual opera&#231;&#227;o garante que a tela veja a altera&#231;&#227;o rec&#233;m-confirmada, considerando apenas as op&#231;&#245;es do cen&#225;rio?</legend>
+      <label class="choice"><input name="answer" type="radio" value="0" data-feedback="Esse valor pode ter sido obtido antes da mudan&#231;a." required> Ler do cache ainda preenchido</label>
+<label class="choice"><input name="answer" type="radio" value="1" data-feedback="A altera&#231;&#227;o foi confirmada nesse banco. A leitura paga a lat&#234;ncia da rede entre regi&#245;es." required> Ler do prim&#225;rio em us-east-1</label>
+<label class="choice"><input name="answer" type="radio" value="2" data-feedback="A r&#233;plica pode ainda n&#227;o ter aplicado a mudan&#231;a." required> Ler da r&#233;plica local ass&#237;ncrona</label>
+<label class="choice"><input name="answer" type="radio" value="3" data-feedback="Proximidade reduz o percurso de rede. Ela n&#227;o garante a aplica&#231;&#227;o do &#250;ltimo commit." required> Ler da r&#233;plica mais pr&#243;xima</label>
+      <button type="submit" class="button">Conferir resposta</button>
+      <p class="feedback" role="status"></p>
+    </fieldset>
+  </form>
+  <p class="lesson-links"><a href="../index.html#federacao">Abrir anotação</a><a href="../index.html#referencia">Referência rápida</a><a href="https://aws.amazon.com/blogs/architecture/disaster-recovery-dr-architecture-on-aws-part-iv-multi-site-active-active/">AWS &#183; Roteamento pela regi&#227;o principal</a></p>
+  <p>Se quiser explorar outra resposta, leve a situação e sua justificativa ao chat.</p>
+</div>
+  <p class="lesson-links"><a href="../index.html#licoes">Todas as lições</a><a href="../reference/bancos-de-dados.html">Referência para imprimir</a><a href="../index.html#revisao">Revisar com flashcards e quiz</a></p>
+</main>
+<script src="../assets/caderno.js"></script>
+</body>
+</html>

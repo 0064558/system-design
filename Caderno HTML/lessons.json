@@ -1,0 +1,87 @@
+[
+  {
+    "id": "0001-transacao-de-transferencia",
+    "title": "Desenhe o limite de uma transação",
+    "summary": "Aplique atomicidade aos dois lados de uma transferência.",
+    "concept": "O caminho de uma requisição passa pela API até o banco. Se a API executa um débito e um crédito, as duas mudanças formam uma única operação de negócio. Uma transação protege o conjunto e faz com que as mudanças só se tornem definitivas no commit.",
+    "question": "O sistema já executou o débito, mas o crédito falhou. Qual fluxo garante que a transferência inteira seja desfeita?",
+    "answers": [
+      ["Fazer commit antes do crédito", "O débito já confirmado pode ficar aplicado sozinho."],
+      ["Executar ambas na mesma transação", "O rollback desfaz as mudanças da transação, incluindo o débito."],
+      ["Repetir apenas a primeira escrita", "Repetir o débito pode aplicar uma cobrança adicional."],
+      ["Registrar apenas o erro ocorrido", "Registrar o erro deixa o estado do banco como estava após a falha."]
+    ],
+    "correct": 1,
+    "note": "acid",
+    "source": "https://www.postgresql.org/docs/current/tutorial-transactions.html",
+    "sourceTitle": "PostgreSQL · Transações"
+  },
+  {
+    "id": "0002-catalogo-e-cap",
+    "title": "Escolha o que servir durante uma partição",
+    "summary": "Reconheça o compromisso entre consistência e disponibilidade.",
+    "concept": "Duas regiões ficaram isoladas. A região A confirmou um preço novo e B ficou com o antigo. Uma leitura em B que começa depois da confirmação em A coloca em disputa a disponibilidade daquele fluxo e a consistência no sentido de CAP.",
+    "question": "Se B responder com o preço antigo, qual garantia essa leitura sacrifica?",
+    "answers": [
+      ["Consistência no sentido de CAP", "O valor anterior viola a garantia de observar a escrita já concluída."],
+      ["Disponibilidade no sentido de CAP", "A região atendeu à leitura. O problema está na versão do dado retornado."],
+      ["Durabilidade no sentido de ACID", "A escrita segue registrada em A. A falha impede que B saiba da mudança."],
+      ["Atomicidade no sentido de ACID", "O cenário trata da versão retornada por B. A atualização em A foi confirmada."]
+    ],
+    "correct": 0,
+    "note": "cap",
+    "source": "https://groups.csail.mit.edu/tds/papers/Gilbert/Brewer2.pdf",
+    "sourceTitle": "Gilbert e Lynch · Perspectives on the CAP Theorem"
+  },
+  {
+    "id": "0003-plano-do-feed",
+    "title": "Meça o trabalho de uma consulta",
+    "summary": "Escolha a primeira evidência para uma listagem lenta.",
+    "concept": "O feed filtra por usuário e ordena por data e ID. Antes de escolher um índice, observe se o banco lê muito mais linhas do que retorna, se a ordenação custa tempo e se a estimativa erra o volume. O plano com métricas reais permite comparar o antes e o depois.",
+    "question": "Você quer comparar as linhas estimadas com as observadas no plano de uma leitura representativa. Qual ação fornece esses dados?",
+    "answers": [
+      ["Conferir apenas os índices existentes", "Os índices disponíveis ajudam a interpretar o plano. O catálogo não registra as linhas processadas nessa execução."],
+      ["Coletar somente o plano estimado", "O plano estimado traz a previsão. Para comparar, você também precisa executar a consulta."],
+      ["Executar o plano com métricas", "EXPLAIN (ANALYZE, BUFFERS) executa a leitura e mostra as linhas estimadas e observadas por etapa."],
+      ["Medir somente a latência externa", "A latência descreve a resposta observada pelo cliente. Ela não mostra as linhas processadas em cada etapa."]
+    ],
+    "correct": 2,
+    "note": "otimizacao",
+    "source": "https://www.postgresql.org/docs/current/using-explain.html",
+    "sourceTitle": "PostgreSQL · Planos de execução"
+  },
+  {
+    "id": "0004-estoque-concorrente",
+    "title": "Proteja a última unidade em estoque",
+    "summary": "Decida o que fazer quando a versão já mudou.",
+    "concept": "Dois clientes leram estoque 1 na versão 3. A primeira compra confirma estoque 0 e versão 4. O controle otimista faz a comparação da versão e a mudança do estoque no mesmo UPDATE, protegendo a escrita contra uma decisão baseada na versão antiga.",
+    "question": "O UPDATE do segundo cliente exigiu a versão 3 e afetou zero linhas. Qual é o próximo passo?",
+    "answers": [
+      ["Confirmar a compra sem verificar", "Zero linhas indica que o estoque não foi atualizado nessa tentativa."],
+      ["Repetir a versão três indefinidamente", "A versão já avançou. Reenviar a condição antiga repete a falha."],
+      ["Gravar o saldo originalmente calculado", "Essa gravação ignoraria o estado atual e poderia aceitar duas compras para uma unidade."],
+      ["Reler estoque e validar novamente", "A releitura mostra que a unidade acabou. O segundo cliente precisa receber essa informação."]
+    ],
+    "correct": 3,
+    "note": "locks",
+    "source": "https://www.postgresql.org/docs/current/transaction-iso.html#XACT-READ-COMMITTED",
+    "sourceTitle": "PostgreSQL · Atualizações concorrentes em Read Committed"
+  },
+  {
+    "id": "0005-home-region",
+    "title": "Roteie a leitura após uma escrita",
+    "summary": "Aplique read-your-writes no cenário da home region.",
+    "concept": "Uma requisição entra pela China e grava o perfil no primário em us-east-1, a home region do usuário. A réplica próxima recebe as mudanças de forma assíncrona. O fluxo que exibe a atualização logo após a escrita precisa levar esse atraso em conta.",
+    "question": "Qual operação garante que a tela veja a alteração recém-confirmada, considerando apenas as opções do cenário?",
+    "answers": [
+      ["Ler do cache ainda preenchido", "Esse valor pode ter sido obtido antes da mudança."],
+      ["Ler do primário em us-east-1", "A alteração foi confirmada nesse banco. A leitura paga a latência da rede entre regiões."],
+      ["Ler da réplica local assíncrona", "A réplica pode ainda não ter aplicado a mudança."],
+      ["Ler da réplica mais próxima", "Proximidade reduz o percurso de rede. Ela não garante a aplicação do último commit."]
+    ],
+    "correct": 1,
+    "note": "federacao",
+    "source": "https://aws.amazon.com/blogs/architecture/disaster-recovery-dr-architecture-on-aws-part-iv-multi-site-active-active/",
+    "sourceTitle": "AWS · Roteamento pela região principal"
+  }
+]

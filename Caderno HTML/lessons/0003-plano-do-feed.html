@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Me&#231;a o trabalho de uma consulta</title>
+  <link rel="stylesheet" href="../assets/caderno.css">
+</head>
+<body id="inicio">
+<a class="skip" href="#conteudo">Ir para o conteúdo</a>
+<header class="masthead"><div class="frame">
+  <a class="brand" href="../index.html#inicio"><strong aria-hidden="true">SD</strong>Caderno</a>
+  <nav class="nav" aria-label="Navegação principal">
+    <a href="../index.html#anotacoes">Notas</a>
+    <a href="../index.html#licoes">Lições</a>
+    <a href="../index.html#revisao">Revisão</a>
+  </nav>
+</div></header>
+<main id="conteudo" class="frame prose standalone">
+  <h1>Me&#231;a o trabalho de uma consulta</h1>
+  <div class="lesson-content">
+  <p>O feed filtra por usu&#225;rio e ordena por data e ID. Antes de escolher um &#237;ndice, observe se o banco l&#234; muito mais linhas do que retorna, se a ordena&#231;&#227;o custa tempo e se a estimativa erra o volume. O plano com m&#233;tricas reais permite comparar o antes e o depois.</p>
+  <form class="exercise-form" data-correct="2">
+    <fieldset class="exercise">
+      <legend>Voc&#234; quer comparar as linhas estimadas com as observadas no plano de uma leitura representativa. Qual a&#231;&#227;o fornece esses dados?</legend>
+      <label class="choice"><input name="answer" type="radio" value="0" data-feedback="Os &#237;ndices dispon&#237;veis ajudam a interpretar o plano. O cat&#225;logo n&#227;o registra as linhas processadas nessa execu&#231;&#227;o." required> Conferir apenas os &#237;ndices existentes</label>
+<label class="choice"><input name="answer" type="radio" value="1" data-feedback="O plano estimado traz a previs&#227;o. Para comparar, voc&#234; tamb&#233;m precisa executar a consulta." required> Coletar somente o plano estimado</label>
+<label class="choice"><input name="answer" type="radio" value="2" data-feedback="EXPLAIN (ANALYZE, BUFFERS) executa a leitura e mostra as linhas estimadas e observadas por etapa." required> Executar o plano com m&#233;tricas</label>
+<label class="choice"><input name="answer" type="radio" value="3" data-feedback="A lat&#234;ncia descreve a resposta observada pelo cliente. Ela n&#227;o mostra as linhas processadas em cada etapa." required> Medir somente a lat&#234;ncia externa</label>
+      <button type="submit" class="button">Conferir resposta</button>
+      <p class="feedback" role="status"></p>
+    </fieldset>
+  </form>
+  <p class="lesson-links"><a href="../index.html#otimizacao">Abrir anotação</a><a href="../index.html#referencia">Referência rápida</a><a href="https://www.postgresql.org/docs/current/using-explain.html">PostgreSQL &#183; Planos de execu&#231;&#227;o</a></p>
+  <p>Se quiser explorar outra resposta, leve a situação e sua justificativa ao chat.</p>
+</div>
+  <p class="lesson-links"><a href="../index.html#licoes">Todas as lições</a><a href="../reference/bancos-de-dados.html">Referência para imprimir</a><a href="0004-estoque-concorrente.html">Próxima lição</a></p>
+</main>
+<script src="../assets/caderno.js"></script>
+</body>
+</html>

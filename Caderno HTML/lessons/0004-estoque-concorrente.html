@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Proteja a &#250;ltima unidade em estoque</title>
+  <link rel="stylesheet" href="../assets/caderno.css">
+</head>
+<body id="inicio">
+<a class="skip" href="#conteudo">Ir para o conteúdo</a>
+<header class="masthead"><div class="frame">
+  <a class="brand" href="../index.html#inicio"><strong aria-hidden="true">SD</strong>Caderno</a>
+  <nav class="nav" aria-label="Navegação principal">
+    <a href="../index.html#anotacoes">Notas</a>
+    <a href="../index.html#licoes">Lições</a>
+    <a href="../index.html#revisao">Revisão</a>
+  </nav>
+</div></header>
+<main id="conteudo" class="frame prose standalone">
+  <h1>Proteja a &#250;ltima unidade em estoque</h1>
+  <div class="lesson-content">
+  <p>Dois clientes leram estoque 1 na vers&#227;o 3. A primeira compra confirma estoque 0 e vers&#227;o 4. O controle otimista faz a compara&#231;&#227;o da vers&#227;o e a mudan&#231;a do estoque no mesmo UPDATE, protegendo a escrita contra uma decis&#227;o baseada na vers&#227;o antiga.</p>
+  <form class="exercise-form" data-correct="3">
+    <fieldset class="exercise">
+      <legend>O UPDATE do segundo cliente exigiu a vers&#227;o 3 e afetou zero linhas. Qual &#233; o pr&#243;ximo passo?</legend>
+      <label class="choice"><input name="answer" type="radio" value="0" data-feedback="Zero linhas indica que o estoque n&#227;o foi atualizado nessa tentativa." required> Confirmar a compra sem verificar</label>
+<label class="choice"><input name="answer" type="radio" value="1" data-feedback="A vers&#227;o j&#225; avan&#231;ou. Reenviar a condi&#231;&#227;o antiga repete a falha." required> Repetir a vers&#227;o tr&#234;s indefinidamente</label>
+<label class="choice"><input name="answer" type="radio" value="2" data-feedback="Essa grava&#231;&#227;o ignoraria o estado atual e poderia aceitar duas compras para uma unidade." required> Gravar o saldo originalmente calculado</label>
+<label class="choice"><input name="answer" type="radio" value="3" data-feedback="A releitura mostra que a unidade acabou. O segundo cliente precisa receber essa informa&#231;&#227;o." required> Reler estoque e validar novamente</label>
+      <button type="submit" class="button">Conferir resposta</button>
+      <p class="feedback" role="status"></p>
+    </fieldset>
+  </form>
+  <p class="lesson-links"><a href="../index.html#locks">Abrir anotação</a><a href="../index.html#referencia">Referência rápida</a><a href="https://www.postgresql.org/docs/current/transaction-iso.html#XACT-READ-COMMITTED">PostgreSQL &#183; Atualiza&#231;&#245;es concorrentes em Read Committed</a></p>
+  <p>Se quiser explorar outra resposta, leve a situação e sua justificativa ao chat.</p>
+</div>
+  <p class="lesson-links"><a href="../index.html#licoes">Todas as lições</a><a href="../reference/bancos-de-dados.html">Referência para imprimir</a><a href="0005-home-region.html">Próxima lição</a></p>
+</main>
+<script src="../assets/caderno.js"></script>
+</body>
+</html>

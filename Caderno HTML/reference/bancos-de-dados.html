@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Refer&#234;ncia r&#225;pida de bancos de dados</title>
+  <link rel="stylesheet" href="../assets/caderno.css">
+</head>
+<body id="inicio">
+<a class="skip" href="#conteudo">Ir para o conteúdo</a>
+<header class="masthead"><div class="frame">
+  <a class="brand" href="../index.html#inicio"><strong aria-hidden="true">SD</strong>Caderno</a>
+  <nav class="nav" aria-label="Navegação principal">
+    <a href="../index.html#anotacoes">Notas</a>
+    <a href="../index.html#licoes">Lições</a>
+    <a href="../index.html#revisao">Revisão</a>
+  </nav>
+</div></header>
+<main id="conteudo" class="frame prose standalone"><h1>Referência rápida de bancos de dados</h1>
+<table>
+<thead>
+<tr>
+<th>Quando você precisa…</th>
+<th>Considere</th>
+<th>Confira antes de escolher</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Confirmar várias mudanças juntas</td>
+<td>Transação ACID</td>
+<td>As regras de integridade estão cobertas? Qual isolamento a operação precisa?</td>
+</tr>
+<tr>
+<td>Responder durante uma partição de rede</td>
+<td>Decisão por operação no CAP</td>
+<td>O fluxo pode aceitar dados antigos? Pode ficar temporariamente indisponível?</td>
+</tr>
+<tr>
+<td>Distribuir o volume de dados</td>
+<td>Sharding e chave alinhada às consultas</td>
+<td>Há chaves quentes? Quais consultas cruzam shards?</td>
+</tr>
+<tr>
+<td>Descobrir por que uma consulta demora</td>
+<td>Vazão, p95 e <code>EXPLAIN (ANALYZE, BUFFERS)</code></td>
+<td>Compare linhas planejadas e reais. <code>ANALYZE</code> executa o comando.</td>
+</tr>
+<tr>
+<td>Percorrer um feed em ordem estável</td>
+<td>Índice composto e cursor com data e ID</td>
+<td>O índice atende ao filtro e à ordenação? Há consultas N+1?</td>
+</tr>
+<tr>
+<td>Evitar repetir uma agregação</td>
+<td>View materializada</td>
+<td>Defina o atraso máximo e o custo do refresh.</td>
+</tr>
+<tr>
+<td>Reduzir a pressão de leitura</td>
+<td>Cache-aside e réplicas</td>
+<td>Invalide após o commit e confira de onde vêm os dados que repovoam o cache.</td>
+</tr>
+<tr>
+<td>Mostrar uma alteração recém-confirmada</td>
+<td>Leitura no primário naquele fluxo</td>
+<td>Evite servir a versão antiga do cache ou da réplica assíncrona.</td>
+</tr>
+<tr>
+<td>Absorver picos de processamento</td>
+<td>Fila e worker idempotente</td>
+<td>Confirme a mensagem após o commit e acompanhe o atraso da fila.</td>
+</tr>
+<tr>
+<td>Atualizar uma linha sob concorrência</td>
+<td><code>UPDATE</code> condicional, versão ou <code>FOR UPDATE</code></td>
+<td>Verifique o resultado, o custo da espera e quando é seguro tentar de novo.</td>
+</tr>
+<tr>
+<td>Atender mais de uma região</td>
+<td>Roteamento pela <em>home region</em> e agregação por região responsável</td>
+<td>Pondere latência de rede, atraso de replicação e contagem duplicada.</td>
+</tr>
+</tbody>
+</table>
+<h2>Termos para recuperar de memória</h2>
+<ul>
+<li><strong>ACID</strong> reúne atomicidade, consistência, isolamento e durabilidade. <strong>BASE</strong> descreve disponibilidade, estado que pode evoluir em segundo plano e consistência eventual.</li>
+<li><strong>Partição lógica</strong> agrupa dados pela chave. <strong>Shard</strong> hospeda um subconjunto dos dados e pode reunir várias partições lógicas.</li>
+<li><strong>MVCC</strong> mantém versões das linhas para que as leituras observem os dados visíveis ao comando ou à transação, conforme o isolamento.</li>
+<li><strong>Atualização perdida</strong> ocorre quando uma escrita sobrescreve outra com base em um estado antigo. <strong>Deadlock</strong> é um ciclo em que transações aguardam recursos umas das outras.</li>
+<li><strong>Federação</strong>, no desenho da aula, coordena o acesso aos bancos de mais de uma região. O roteador, o coordenador de consultas e o agregador têm funções distintas.</li>
+</ul>
+</main>
+
+</body>
+</html>
