@@ -23,7 +23,7 @@ function Save-Html([string]$Name, [string]$Content) {
 
 $notes = @'
 folder,file,id,title
-1 - Introdução,1 - Introdução,introducao,Introdução ao System Design
+1 - Introducao,1 - Introdução,introducao,Introdução ao System Design
 2 - Bancos de Dados,1 - Introdução,modelos,SQL e NoSQL
 2 - Bancos de Dados,2 - ACID,acid,ACID
 2 - Bancos de Dados,3 - BASE,base,BASE
@@ -91,9 +91,6 @@ function Convert-Note([object]$Note) {
     $markdown = $markdown -replace '==([^=\n]+)==', '<mark>$1</mark>'
     if ($Note.id -eq 'introducao') {
         $markdown = $markdown -replace '(?ms)^```mermaid\n.*?^```[ \t]*$', "<div class=`"note-flow`">`n$flow`n</div>"
-    }
-    if ($Note.id -eq 'cap') {
-        $markdown = [regex]::Replace($markdown, '(?m)^\* \*\*\*([^\n*]+)\**$', '* **$1**')
     }
     $markdown = [regex]::Replace($markdown, '!\[\[([^\]\n]+\.png)\]\]', {
         param($item)
@@ -302,7 +299,7 @@ $Script
 $sidebar = foreach ($note in $notes) {
     "<li><a href=`"#$($note.id)`">$(Escape-Html $note.title)</a></li>"
 }
-$noteGroups = foreach ($group in ($notes | Group-Object -Property folder)) {
+$noteGroups = foreach ($group in ($notes | Group-Object { $_.folder -replace '^1 - Introducao$', '1 - Introdução' })) {
     $title = Escape-Html ($group.Name -replace '^\d+ - ', '')
     $items = $group.Group | ForEach-Object { Convert-Note $_ }
     "<div data-note-group><h3 class=`"note-group`">$title</h3>$($items -join "`n")</div>"

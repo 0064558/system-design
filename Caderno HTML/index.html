@@ -630,27 +630,30 @@ summary { cursor: pointer; }
 </details>
 <details class="topic" id="cap">
   <summary>Teorema CAP</summary>
-  <div class="note-body"><h3>Conceito Geral</h3>
-<ul>
-<li><strong>Consistência</strong></li>
-<li><strong>Availability(Disponiblidade)</strong></li>
-<li><strong>Partition Tolerance</strong></li>
-</ul>
+  <div class="note-body"><h3>Conceito geral</h3>
+<p>Durante uma partição de rede, um banco de dados distribuído não consegue garantir ao mesmo tempo <strong>consistência</strong> e <strong>disponibilidade</strong>.</p>
 <h4>Consistência</h4>
 <ul>
-<li>As leituras refletem o estado mais atualizado dos dados.</li>
-<li>Por exemplo, com bancos de dados distribuídos, possuem o mesmo estado interno.</li>
+<li><strong>C (Consistency).</strong> Uma leitura reflete a última escrita confirmada ou uma mais recente.</li>
 </ul>
 <hr />
 <h4>Disponibilidade</h4>
 <ul>
-<li>O sistema responde os requests mesmo se uma parte falhar.</li>
+<li><strong>A (Availability).</strong> Toda requisição que chega a um nó em funcionamento recebe uma resposta válida.</li>
 </ul>
 <hr />
-<h4>Partition Tolerance</h4>
+<h4>Tolerância a partições</h4>
 <ul>
-<li>O sistema irá sobreviver mesmo com network partitions.</li>
+<li><strong>P (Partition Tolerance).</strong> O sistema lida com partições de rede, que acontecem quando grupos de nós perdem a comunicação entre si mesmo continuando ligados.</li>
 </ul>
+<h4>Exemplo com duas réplicas</h4>
+<p>Imagine um banco replicado em São Paulo e no Rio de Janeiro. O preço de um produto muda de <strong>R$ 100 para R$ 80</strong> em São Paulo, mas a rede entre as regiões cai antes de o Rio receber a atualização. Se alguém consultar o preço no Rio, o sistema pode seguir uma destas estratégias.</p>
+<ul>
+<li><strong>Priorizar consistência (CP).</strong> Recusar a leitura enquanto não puder confirmar o preço atual.</li>
+<li><strong>Priorizar disponibilidade (AP).</strong> Responder com o preço que a réplica tem, <strong>R$ 100</strong>, e atualizar a réplica quando a comunicação voltar.</li>
+</ul>
+<h4>Pra que serve?</h4>
+<p>O teorema ajuda a decidir como cada operação deve se comportar quando a rede falha. Num catálogo, mostrar um preço temporariamente desatualizado pode ser aceitável. Na hora de cobrar, pode ser preferível interromper a compra se o sistema não puder confirmar o valor.</p>
 </div>
 </details>
 <details class="topic" id="otimizacao">
