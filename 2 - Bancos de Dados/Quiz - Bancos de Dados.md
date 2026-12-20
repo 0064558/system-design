@@ -90,3 +90,49 @@ Uma aplicação usa Redis com *cache-aside* e uma réplica assíncrona. A pessoa
 ### 15. Federação em várias regiões
 
 Uma requisição entra em `china-1`, mas a *home region* do usuário é `us-east-1`. A aplicação precisa gravar uma preferência e, em outro fluxo, calcular o total global de pedidos. Cada região tem um conjunto distinto de pedidos sob sua responsabilidade. Para onde vai a escrita da preferência? Como a federação calcula o total global sem contar réplicas como novos pedidos?
+
+## Correção da tentativa enviada
+
+Sua pontuação foi de **15,5 de 25 pontos (62%)**. Você fez **5 de 5** nas questões de múltipla escolha e **10,5 de 20** nas práticas, com crédito parcial pelos pontos corretos de cada resposta.
+
+Você acertou todas as objetivas. **1-B, 2-D, 3-A, 4-C e 5-B.**
+
+### 6. Transferência interrompida · 1,5/2
+
+Você acertou **atomicidade** e **consistência**. “Limites da transação” quer dizer onde ela começa e termina. Abra a transação **antes do débito**, execute o débito e o crédito dentro dela e só faça `COMMIT` depois dos dois. Se houver uma falha no meio, a atomicidade garante que o débito seja desfeito. A consistência preserva a regra `saldo >= 0` definida no banco.
+
+### 7. Catálogo durante uma falha de rede · 0,5/2
+
+Você identificou a **disponibilidade**, que é a garantia comprometida se B **recusar a leitura**. Se B **servir o preço antigo**, ela mantém a disponibilidade e compromete a **consistência do CAP**, porque A já confirmou o novo preço. Quando a comunicação voltar e a atualização for propagada, as cópias convergem para o preço novo, desde que não haja outras escritas.
+
+### 8. Sharding de marketplace · 1/2
+
+`loja_id` é uma boa chave para a consulta mais frequente, porque as vendas de uma loja ficam em um único shard. Isso também concentra **40% das escritas no shard da loja mais ativa**, que pode virar um gargalo. Para o relatório global, a aplicação consulta os shards relevantes e combina os resultados parciais.
+
+### 9. Feed de posts · 0,5/2
+
+Você acertou o B-tree. Faltou especificar o **índice composto** em `(user_id, criado_em DESC, id DESC)`. O **cursor** guarda o par `(criado_em, id)` do último post que apareceu na página. A próxima página busca os posts depois desse ponto na ordenação. O `id` desempata posts com o mesmo horário. Para buscar os autores, use um `JOIN` ou carregue todos os autores da página em uma única consulta. [PostgreSQL · Índices e ordenação](https://www.postgresql.org/docs/current/indexes-ordering.html)
+
+### 10. Relatório repetido · 2/2
+
+Redis com **TTL de cinco minutos** atende ao cenário. Guarde o total calculado por loja e dia. Quando a chave expirar, a próxima leitura recalcula o total no banco. Você acertou o custo de RAM, que depende da quantidade e do tamanho das chaves armazenadas.
+
+### 11. Gargalo em escritas de comentários · 0,5/2
+
+Você localizou o problema nas escritas de posts populares. A hipótese mais específica é **contenção na linha do post**. Cada comentário é inserido em sua própria linha, mas todos os comentários daquele post tentam incrementar o mesmo `posts.total_comentarios`. Para confirmar, procure sessões esperando por lock durante o `UPDATE`, usando `pg_stat_activity` e `pg_locks`. [PostgreSQL · Monitoramento de atividade](https://www.postgresql.org/docs/current/monitoring-stats.html) · [PostgreSQL · Locks](https://www.postgresql.org/docs/current/explicit-locking.html)
+
+### 12. Leitura e escrita concorrentes · 1/2
+
+B lê **“antes”**, como você respondeu. O `UPDATE` de A já mantém um lock na linha, então o `UPDATE` de B aguarda A fazer `COMMIT` ou `ROLLBACK`. Se A confirmar, o PostgreSQL reavalia o `WHERE` de B sobre a versão atualizada. Se a linha ainda atender à condição, B pode sobrescrever o texto. [PostgreSQL · Read Committed](https://www.postgresql.org/docs/current/transaction-iso.html#XACT-READ-COMMITTED)
+
+### 13. Duas compras, uma unidade em estoque · 1,5/2
+
+Você acertou o resultado para o primeiro comprador e a espera no controle pessimista. No otimista, coloque no próprio `UPDATE` a condição `WHERE id = ... AND versao = 3 AND estoque > 0`. O comando decrementa o estoque e incrementa a versão. Para o segundo comprador, o `UPDATE` afeta **zero linhas**, e a aplicação interpreta isso como compra não realizada. Com `SELECT ... FOR UPDATE`, o segundo comprador espera pelo fim da primeira transação e então verifica o estoque. [PostgreSQL · Locks de linha](https://www.postgresql.org/docs/current/explicit-locking.html#LOCKING-ROWS)
+
+### 14. Perfil atualizado e Redis · 1/2
+
+Você acertou a invalidação da chave, que deve ocorrer **após o commit**. A leitura imediata deve ir ao **primário**, pois a réplica assíncrona ainda pode ter o nome antigo. Se o cache for preenchido a partir dessa réplica, ele pode voltar a guardar o dado desatualizado.
+
+### 15. Federação em várias regiões · 1/2
+
+Você identificou que a preferência deve ir para o banco de escrita. O destino específico é o **primário de `us-east-1`**, a *home region* do usuário. Para o total global, a federação soma **um subtotal por conjunto de pedidos**, consultando uma única fonte para cada conjunto. Assim, uma réplica pode servir à consulta sem que suas cópias entrem na soma como pedidos adicionais.

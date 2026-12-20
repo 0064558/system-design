@@ -159,7 +159,7 @@ function Convert-Flashcards {
 }
 
 function Convert-Quiz {
-    $quiz = Read-Note '2 - Bancos de Dados' 'Quiz - Bancos de Dados'
+    $quiz, $correction = (Read-Note '2 - Bancos de Dados' 'Quiz - Bancos de Dados') -split '(?m)^## Correção da tentativa enviada[ \t]*\n', 2
     $answers = @{
         'Modelo de dados' = @('B', 'Chaves estrangeiras protegem a integridade referencial e o JOIN reúne pedidos, itens, clientes e lojas.')
         'Propriedades de uma transação' = @('D', 'Durabilidade é a garantia de que uma alteração confirmada sobrevive a falhas cobertas pelo banco.')
@@ -209,7 +209,16 @@ function Convert-Quiz {
         $number = $match.Groups[1].Value
         "<button class=`"quiz-step`" type=`"button`" aria-label=`"Questão $number`">$number</button>"
     }
+    $correctionHtml = if ($correction) {
+        @"
+<details class="topic">
+  <summary>Correção da tentativa enviada</summary>
+  <div class="note-body">$(Convert-Markdown $correction)</div>
+</details>
+"@
+    }
     return @"
+$correctionHtml
 <form class="review-quiz" data-review-quiz>
   <p class="quiz-intro">Responda no seu ritmo. As objetivas valem 5 pontos e as práticas, 20.</p>
   <div class="study-bar" data-quiz-controls hidden>

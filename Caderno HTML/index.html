@@ -1357,7 +1357,33 @@ RETURNING saldo_centavos;
   </div>
   <p class="study-status" data-deck-message role="status"></p>
 </div></div></details>
-        <details class="topic" id="quiz"><summary>Quiz · 15 questões</summary><div class="note-body"><form class="review-quiz" data-review-quiz>
+        <details class="topic" id="quiz"><summary>Quiz · 15 questões</summary><div class="note-body"><details class="topic">
+  <summary>Correção da tentativa enviada</summary>
+  <div class="note-body"><p>Sua pontuação foi de <strong>15,5 de 25 pontos (62%)</strong>. Você fez <strong>5 de 5</strong> nas questões de múltipla escolha e <strong>10,5 de 20</strong> nas práticas, com crédito parcial pelos pontos corretos de cada resposta.</p>
+<p>Você acertou todas as objetivas. <strong>1-B, 2-D, 3-A, 4-C e 5-B.</strong></p>
+<h3>6. Transferência interrompida · 1,5/2</h3>
+<p>Você acertou <strong>atomicidade</strong> e <strong>consistência</strong>. “Limites da transação” quer dizer onde ela começa e termina. Abra a transação <strong>antes do débito</strong>, execute o débito e o crédito dentro dela e só faça <code>COMMIT</code> depois dos dois. Se houver uma falha no meio, a atomicidade garante que o débito seja desfeito. A consistência preserva a regra <code>saldo &gt;= 0</code> definida no banco.</p>
+<h3>7. Catálogo durante uma falha de rede · 0,5/2</h3>
+<p>Você identificou a <strong>disponibilidade</strong>, que é a garantia comprometida se B <strong>recusar a leitura</strong>. Se B <strong>servir o preço antigo</strong>, ela mantém a disponibilidade e compromete a <strong>consistência do CAP</strong>, porque A já confirmou o novo preço. Quando a comunicação voltar e a atualização for propagada, as cópias convergem para o preço novo, desde que não haja outras escritas.</p>
+<h3>8. Sharding de marketplace · 1/2</h3>
+<p><code>loja_id</code> é uma boa chave para a consulta mais frequente, porque as vendas de uma loja ficam em um único shard. Isso também concentra <strong>40% das escritas no shard da loja mais ativa</strong>, que pode virar um gargalo. Para o relatório global, a aplicação consulta os shards relevantes e combina os resultados parciais.</p>
+<h3>9. Feed de posts · 0,5/2</h3>
+<p>Você acertou o B-tree. Faltou especificar o <strong>índice composto</strong> em <code>(user_id, criado_em DESC, id DESC)</code>. O <strong>cursor</strong> guarda o par <code>(criado_em, id)</code> do último post que apareceu na página. A próxima página busca os posts depois desse ponto na ordenação. O <code>id</code> desempata posts com o mesmo horário. Para buscar os autores, use um <code>JOIN</code> ou carregue todos os autores da página em uma única consulta. <a href="https://www.postgresql.org/docs/current/indexes-ordering.html">PostgreSQL · Índices e ordenação</a></p>
+<h3>10. Relatório repetido · 2/2</h3>
+<p>Redis com <strong>TTL de cinco minutos</strong> atende ao cenário. Guarde o total calculado por loja e dia. Quando a chave expirar, a próxima leitura recalcula o total no banco. Você acertou o custo de RAM, que depende da quantidade e do tamanho das chaves armazenadas.</p>
+<h3>11. Gargalo em escritas de comentários · 0,5/2</h3>
+<p>Você localizou o problema nas escritas de posts populares. A hipótese mais específica é <strong>contenção na linha do post</strong>. Cada comentário é inserido em sua própria linha, mas todos os comentários daquele post tentam incrementar o mesmo <code>posts.total_comentarios</code>. Para confirmar, procure sessões esperando por lock durante o <code>UPDATE</code>, usando <code>pg_stat_activity</code> e <code>pg_locks</code>. <a href="https://www.postgresql.org/docs/current/monitoring-stats.html">PostgreSQL · Monitoramento de atividade</a> · <a href="https://www.postgresql.org/docs/current/explicit-locking.html">PostgreSQL · Locks</a></p>
+<h3>12. Leitura e escrita concorrentes · 1/2</h3>
+<p>B lê <strong>“antes”</strong>, como você respondeu. O <code>UPDATE</code> de A já mantém um lock na linha, então o <code>UPDATE</code> de B aguarda A fazer <code>COMMIT</code> ou <code>ROLLBACK</code>. Se A confirmar, o PostgreSQL reavalia o <code>WHERE</code> de B sobre a versão atualizada. Se a linha ainda atender à condição, B pode sobrescrever o texto. <a href="https://www.postgresql.org/docs/current/transaction-iso.html#XACT-READ-COMMITTED">PostgreSQL · Read Committed</a></p>
+<h3>13. Duas compras, uma unidade em estoque · 1,5/2</h3>
+<p>Você acertou o resultado para o primeiro comprador e a espera no controle pessimista. No otimista, coloque no próprio <code>UPDATE</code> a condição <code>WHERE id = ... AND versao = 3 AND estoque &gt; 0</code>. O comando decrementa o estoque e incrementa a versão. Para o segundo comprador, o <code>UPDATE</code> afeta <strong>zero linhas</strong>, e a aplicação interpreta isso como compra não realizada. Com <code>SELECT ... FOR UPDATE</code>, o segundo comprador espera pelo fim da primeira transação e então verifica o estoque. <a href="https://www.postgresql.org/docs/current/explicit-locking.html#LOCKING-ROWS">PostgreSQL · Locks de linha</a></p>
+<h3>14. Perfil atualizado e Redis · 1/2</h3>
+<p>Você acertou a invalidação da chave, que deve ocorrer <strong>após o commit</strong>. A leitura imediata deve ir ao <strong>primário</strong>, pois a réplica assíncrona ainda pode ter o nome antigo. Se o cache for preenchido a partir dessa réplica, ele pode voltar a guardar o dado desatualizado.</p>
+<h3>15. Federação em várias regiões · 1/2</h3>
+<p>Você identificou que a preferência deve ir para o banco de escrita. O destino específico é o <strong>primário de <code>us-east-1</code></strong>, a <em>home region</em> do usuário. Para o total global, a federação soma <strong>um subtotal por conjunto de pedidos</strong>, consultando uma única fonte para cada conjunto. Assim, uma réplica pode servir à consulta sem que suas cópias entrem na soma como pedidos adicionais.</p>
+</div>
+</details>
+<form class="review-quiz" data-review-quiz>
   <p class="quiz-intro">Responda no seu ritmo. As objetivas valem 5 pontos e as práticas, 20.</p>
   <div class="study-bar" data-quiz-controls hidden>
     <div class="study-meter"><output data-quiz-count aria-live="polite"></output><progress data-quiz-progress aria-label="Questões respondidas" value="0" max="15"></progress></div>
