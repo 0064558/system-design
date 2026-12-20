@@ -609,6 +609,15 @@ summary { cursor: pointer; }
 <li><strong>Partição física</strong>: é a infraestrutura real (instância de banco, disco ou servidor) onde os dados ficam gravados.</li>
 <li><strong>Relação de muitos para um</strong>: um sistema costuma ter milhares ou milhões de partições lógicas distribuídas entre apenas dezenas de partições físicas.</li>
 </ul>
+<h4>Shard key e partition key no marketplace</h4>
+<p>A <strong>shard key</strong> determina para qual shard o dado é gravado e para qual shard uma consulta pode ser encaminhada. A <strong>partition key</strong> determina como os registros são agrupados em partições.</p>
+<p>Imagine um marketplace que distribui as vendas entre vários servidores e, dentro de cada shard, divide a tabela de vendas por mês.</p>
+<ul>
+<li><strong>Shard key (<code>loja_id</code>).</strong> O ID da loja determina em qual shard ficam as vendas daquela loja.</li>
+<li><strong>Partition key (<code>criado_em</code>).</strong> Dentro de cada shard, a data da venda determina sua partição mensal.</li>
+</ul>
+<p>Para buscar as vendas de março da loja 42, o roteador usa <code>loja_id = 42</code> para encontrar o shard. Nesse shard, o banco usa o filtro de março em <code>criado_em</code> para ler apenas a partição daquele mês.</p>
+<p>A mesma chave também pode cumprir as duas funções. Se o banco agrupar os pedidos por <code>cliente_id</code> e usar esse mesmo valor para encaminhar as consultas ao shard correspondente, <code>cliente_id</code> serve como partition key e shard key.</p>
 <h4>Por que essa separação importa em System Design</h4>
 <ul>
 <li><strong>Facilidade para escalar e rebalancear</strong>: quando um servidor físico fica cheio, o banco não precisa recalcular a chave de cada linha; ele apenas move partições lógicas inteiras de uma máquina para outra.</li>

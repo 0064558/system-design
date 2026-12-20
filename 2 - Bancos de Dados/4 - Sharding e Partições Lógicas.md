@@ -46,6 +46,19 @@ Tags:
 - **Partição física**: é a infraestrutura real (instância de banco, disco ou servidor) onde os dados ficam gravados.
 - **Relação de muitos para um**: um sistema costuma ter milhares ou milhões de partições lógicas distribuídas entre apenas dezenas de partições físicas.
 
+## Shard key e partition key no marketplace
+
+A **shard key** determina para qual shard o dado é gravado e para qual shard uma consulta pode ser encaminhada. A **partition key** determina como os registros são agrupados em partições.
+
+Imagine um marketplace que distribui as vendas entre vários servidores e, dentro de cada shard, divide a tabela de vendas por mês.
+
+- **Shard key (`loja_id`).** O ID da loja determina em qual shard ficam as vendas daquela loja.
+- **Partition key (`criado_em`).** Dentro de cada shard, a data da venda determina sua partição mensal.
+
+Para buscar as vendas de março da loja 42, o roteador usa `loja_id = 42` para encontrar o shard. Nesse shard, o banco usa o filtro de março em `criado_em` para ler apenas a partição daquele mês.
+
+A mesma chave também pode cumprir as duas funções. Se o banco agrupar os pedidos por `cliente_id` e usar esse mesmo valor para encaminhar as consultas ao shard correspondente, `cliente_id` serve como partition key e shard key.
+
 ## Por que essa separação importa em System Design
 
 - **Facilidade para escalar e rebalancear**: quando um servidor físico fica cheio, o banco não precisa recalcular a chave de cada linha; ele apenas move partições lógicas inteiras de uma máquina para outra.
