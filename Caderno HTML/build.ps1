@@ -4,6 +4,7 @@ $ErrorActionPreference = 'Stop'
 $site = $PSScriptRoot
 $workspace = Split-Path $site -Parent
 $vault = (Get-Item -LiteralPath $workspace).Parent.Parent.FullName
+$sqlNotesFolder = '2 - Bancos de Dados/SQL'
 $lessons = Get-Content -LiteralPath (Join-Path $site 'lessons.json') -Raw -Encoding utf8 | ConvertFrom-Json
 $utf8 = [System.Text.UTF8Encoding]::new($false)
 
@@ -24,15 +25,16 @@ function Save-Html([string]$Name, [string]$Content) {
 $notes = @'
 folder,file,id,title
 1 - Introducao,1 - Introdução,introducao,Introdução ao System Design
-2 - Bancos de Dados,1 - Introdução,modelos,SQL e NoSQL
-2 - Bancos de Dados,2 - ACID,acid,ACID
-2 - Bancos de Dados,3 - BASE,base,BASE
-2 - Bancos de Dados,4 - Sharding e Partições Lógicas,sharding,Sharding e partições lógicas
-2 - Bancos de Dados,5 - Teorema de CAPS,cap,Teorema CAP
-2 - Bancos de Dados,6 - Otimização de Banco de Dados,otimizacao,Otimização de banco de dados
-2 - Bancos de Dados,"7 - Reads, Writes e Bottlenecks",gargalos,Leituras e gargalos de escrita
-2 - Bancos de Dados,8 - Locks Pessimistas e Otimistas,locks,Locks pessimistas e otimistas
-2 - Bancos de Dados,9 - Federation,federacao,Federação e home region
+2 - Bancos de Dados/SQL,1 - Introdução,modelos,SQL e NoSQL
+2 - Bancos de Dados/SQL,2 - ACID,acid,ACID
+2 - Bancos de Dados/SQL,3 - BASE,base,BASE
+2 - Bancos de Dados/SQL,4 - Sharding e Partições Lógicas,sharding,Sharding e partições lógicas
+2 - Bancos de Dados/SQL,5 - Teorema de CAPS,cap,Teorema CAP
+2 - Bancos de Dados/SQL,6 - Otimização de Banco de Dados,otimizacao,Otimização de banco de dados
+2 - Bancos de Dados/SQL,"7 - Reads, Writes e Bottlenecks",gargalos,Leituras e gargalos de escrita
+2 - Bancos de Dados/SQL,8 - Locks Pessimistas e Otimistas,locks,Locks pessimistas e otimistas
+2 - Bancos de Dados/SQL,9 - Federation,federacao,Federação e home region
+2 - Bancos de Dados/NoSQL,1 - SQL vs NoSQL,nosql,SQL vs NoSQL e padrões de acesso
 '@ | ConvertFrom-Csv
 
 function Read-Note([string]$Folder, [string]$Name) {
@@ -110,7 +112,7 @@ function Convert-Note([object]$Note) {
 }
 
 function Convert-Flashcards {
-    $markdown = Read-Note '2 - Bancos de Dados' 'Flashcards - Bancos de Dados'
+    $markdown = Read-Note $sqlNotesFolder 'Flashcards - Bancos de Dados'
     $groups = foreach ($group in [regex]::Matches($markdown, '(?ms)^## ([^\n]+)\n(.*?)(?=^## |\z)')) {
         $topic = Escape-Html $group.Groups[1].Value
         $cards = foreach ($card in [regex]::Matches($group.Groups[2].Value, '(?m)^> \[!question\]- (.+)\n((?:>[^\n]*(?:\n|\z))+)')) {
@@ -125,7 +127,7 @@ function Convert-Flashcards {
 "@
         }
         $sources = foreach ($source in [regex]::Matches($group.Groups[2].Value, '\[\[([^\]|\n]+)(?:\|([^\]\n]+))?\]\]')) {
-            Convert-NoteLink '2 - Bancos de Dados' $source.Groups[1].Value $source.Groups[2].Value
+            Convert-NoteLink $sqlNotesFolder $source.Groups[1].Value $source.Groups[2].Value
         }
         "<section class=`"card-group`" data-topic=`"$topic`"><h3 class=`"card-topic`">$topic</h3>$($cards -join "`n")<p class=`"card-sources`">$($sources -join ' · ')</p></section>"
     }
@@ -159,7 +161,7 @@ function Convert-Flashcards {
 }
 
 function Convert-Quiz {
-    $quiz, $correction = (Read-Note '2 - Bancos de Dados' 'Quiz - Bancos de Dados') -split '(?m)^## Correção da tentativa enviada[ \t]*\n', 2
+    $quiz, $correction = (Read-Note $sqlNotesFolder 'Quiz - Bancos de Dados') -split '(?m)^## Correção da tentativa enviada[ \t]*\n', 2
     $answers = @{
         'Modelo de dados' = @('B', 'Chaves estrangeiras protegem a integridade referencial e o JOIN reúne pedidos, itens, clientes e lojas.')
         'Propriedades de uma transação' = @('D', 'Durabilidade é a garantia de que uma alteração confirmada sobrevive a falhas cobertas pelo banco.')
@@ -308,9 +310,9 @@ $Script
 $sidebar = foreach ($note in $notes) {
     "<li><a href=`"#$($note.id)`">$(Escape-Html $note.title)</a></li>"
 }
-$noteGroups = foreach ($group in ($notes | Group-Object { $_.folder -replace '^1 - Introducao$', '1 - Introdução' })) {
-    $title = Escape-Html ($group.Name -replace '^\d+ - ', '')
-    $items = $group.Group | ForEach-Object { Convert-Note $_ }
+$noteGroups = foreach ($folder in ($notes.folder | Select-Object -Unique)) {
+    $title = Escape-Html ($folder -replace '^1 - Introducao$', '1 - Introdução' -replace '^\d+ - ', '' -replace '/', ' · ')
+    $items = $notes | Where-Object folder -EQ $folder | ForEach-Object { Convert-Note $_ }
     "<div data-note-group><h3 class=`"note-group`">$title</h3>$($items -join "`n")</div>"
 }
 

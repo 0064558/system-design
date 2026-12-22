@@ -364,7 +364,8 @@ summary { cursor: pointer; }
 <li><a href="#otimizacao">Otimiza&#231;&#227;o de banco de dados</a></li>
 <li><a href="#gargalos">Leituras e gargalos de escrita</a></li>
 <li><a href="#locks">Locks pessimistas e otimistas</a></li>
-<li><a href="#federacao">Federa&#231;&#227;o e home region</a></li></ul>
+<li><a href="#federacao">Federa&#231;&#227;o e home region</a></li>
+<li><a href="#nosql">SQL vs NoSQL e padr&#245;es de acesso</a></li></ul>
       <p class="side-section">Estudo</p>
       <ul><li><a href="#licoes">Lições interativas</a></li><li><a href="#referencia">Referência rápida</a></li><li><a href="#revisao">Flashcards e quiz</a></li></ul>
     </aside>
@@ -448,7 +449,7 @@ summary { cursor: pointer; }
 </ul>
 </div>
 </details></div>
-<div data-note-group><h3 class="note-group">Bancos de Dados</h3><details class="topic" id="modelos">
+<div data-note-group><h3 class="note-group">Bancos de Dados &#183; SQL</h3><details class="topic" id="modelos">
   <summary>SQL e NoSQL</summary>
   <div class="note-body"><h3>Conceito Geral</h3>
 <ul>
@@ -937,6 +938,120 @@ RETURNING saldo_centavos;
 <hr />
 </div>
 </details></div>
+<div data-note-group><h3 class="note-group">Bancos de Dados &#183; NoSQL</h3><details class="topic" id="nosql">
+  <summary>SQL vs NoSQL e padr&#245;es de acesso</summary>
+  <div class="note-body"><h3>Como escolher um banco</h3>
+<p><strong>Padrão de acesso</strong> é a forma como a aplicação usa os dados. Buscar um produto pelo SKU, filtrar notebooks por memória e somar as vendas por mês são três padrões distintos. Para escolher um banco, anote as consultas e escritas mais importantes, o volume esperado e as garantias que cada operação exige.</p>
+<ul>
+<li><strong>Modelo relacional (SQL).</strong> Organiza os dados em tabelas. Chaves estrangeiras protegem referências, <code>JOIN</code>s combinam dados e transações agrupam mudanças. É um bom ponto de partida para pedidos, pagamentos e estoque, especialmente quando as consultas evoluem. O ecossistema inclui ferramentas de migração, inspeção de consultas e análise.</li>
+<li><strong>NoSQL.</strong> Reúne modelos como chave-valor, documentos, grafos e <em>wide-column</em>. Cada modelo favorece certos acessos. Muitos produtos foram desenhados para distribuir dados entre nós. A vazão depende de como a carga se distribui. Uma chave muito acessada pode criar uma <strong>partição quente</strong>.</li>
+<li><strong>Garantias são específicas do produto e da operação.</strong> O DynamoDB, por exemplo, oferece transações ACID e permite pedir leituras fortes em tabelas e índices secundários locais. Índices secundários globais oferecem leituras eventualmente consistentes. Defina onde dados desatualizados são aceitáveis e quais escritas precisam ser atômicas.</li>
+</ul>
+<h4>Esquema flexível e objetos da aplicação</h4>
+<p><em>Object-relational impedance mismatch</em> é o atrito de mapear objetos da aplicação, como um produto com atributos aninhados, para linhas e relações. Um documento pode guardar juntos os campos que a tela costuma ler de uma vez. O PostgreSQL também permite combinar colunas relacionais com atributos flexíveis em <code>jsonb</code>.</p>
+<p>Em um catálogo, categorias diferentes podem ter atributos próprios. O notebook tem <code>ram_gb</code>, a mochila tem <code>tipo_alca</code> e o tênis tem <code>material_sola</code>.</p>
+<pre><code class="language-json">{
+  &quot;sku&quot;: &quot;NB-17&quot;,
+  &quot;categoria&quot;: &quot;notebook&quot;,
+  &quot;atributos&quot;: { &quot;ram_gb&quot;: 16 }
+}
+</code></pre>
+<p><strong>Esquema flexível</strong> permite variações entre documentos. Ainda vale definir os campos obrigatórios, como <code>sku</code> e <code>categoria</code>, e o tipo dos campos usados em filtros, como <code>ram_gb</code>. Se dois documentos guardam uma cópia do mesmo dado que muda com frequência, defina como as cópias serão atualizadas. No MongoDB, é possível aplicar validação de esquema e escolher entre incorporar ou referenciar dados relacionados.</p>
+<h3>Modelos e casos de uso</h3>
+<table>
+<thead>
+<tr>
+<th>Modelo</th>
+<th>Acesso que favorece</th>
+<th>Exemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Chave-valor</strong></td>
+<td>Obter ou gravar um valor por uma chave conhecida.</td>
+<td><code>user:4266478</code> → <code>{&quot;is_premium&quot;: true}</code>. Redis para cache de leituras ou sessões, DynamoDB para itens consultados por chave.</td>
+</tr>
+<tr>
+<td><strong>Documentos</strong></td>
+<td>Ler um documento inteiro e filtrar pelos seus campos com índices adequados.</td>
+<td>Catálogo com atributos por categoria ou <code>user_settings</code> com preferências aninhadas. MongoDB.</td>
+</tr>
+<tr>
+<td><strong>Grafos</strong></td>
+<td>Percorrer relações entre entidades representadas como nós e arestas.</td>
+<td>Descobrir conexões a dois saltos ou sugerir produtos a partir de relações entre usuários e compras. Neo4j.</td>
+</tr>
+<tr>
+<td><strong>Wide-column</strong></td>
+<td>Ler linhas de uma partição conhecida, ordenadas pelas chaves de clustering.</td>
+<td>Últimos eventos de um dispositivo em um dia, com partição <code>(dispositivo_id, dia)</code> e ordenação por horário. Cassandra.</td>
+</tr>
+<tr>
+<td><strong>Busca vetorial</strong></td>
+<td>Encontrar itens próximos no espaço de <em>embeddings</em>, que são representações numéricas de textos, imagens ou outros dados.</td>
+<td>Buscar produtos parecidos pela descrição ou recuperar trechos para uma aplicação de IA. Pinecone.</td>
+</tr>
+</tbody>
+</table>
+<h4>Cassandra e Redshift atendem a consultas diferentes</h4>
+<ul>
+<li><strong>Cassandra</strong> é um banco NoSQL <em>wide-column</em>. No exemplo de telemetria, a consulta informa o dispositivo e o dia para chegar à partição e ler os eventos na ordem em que foram modelados. Uma nova consulta pode pedir outra tabela com cópias dos dados.</li>
+<li><strong>Amazon Redshift</strong> é um data warehouse SQL com armazenamento colunar. Uma consulta como <code>SUM(total)</code> por mês percorre muitas linhas e pode ler apenas as colunas usadas pelo filtro e pelo cálculo. Esse formato favorece agregações analíticas.</li>
+</ul>
+<h3>Exemplo de decisão em um e-commerce</h3>
+<table>
+<thead>
+<tr>
+<th>Requisito</th>
+<th>Escolha inicial</th>
+<th>O que precisa ser verdade</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Confirmar o pedido e baixar estoque juntos</td>
+<td>Banco relacional com transação</td>
+<td>O isolamento e a atualização de estoque protegem contra compras concorrentes.</td>
+</tr>
+<tr>
+<td>Exibir produtos com atributos variados</td>
+<td>Documentos ou SQL com <code>jsonb</code></td>
+<td>Os campos filtrados têm tipos e índices adequados.</td>
+</tr>
+<tr>
+<td>Exibir uma lista de recomendações já calculada</td>
+<td>Cache chave-valor por usuário</td>
+<td>O produto tolera a idade da lista e existe uma estratégia de expiração ou invalidação.</td>
+</tr>
+<tr>
+<td>Encontrar produtos pela semelhança da descrição</td>
+<td>Busca vetorial</td>
+<td>Os resultados são avaliados com exemplos reais de busca.</td>
+</tr>
+<tr>
+<td>Somar vendas por mês sobre o histórico</td>
+<td>Data warehouse colunar</td>
+<td>A equipe definiu quão atualizados os relatórios precisam estar.</td>
+</tr>
+</tbody>
+</table>
+<p>Para um MVP que já usa PostgreSQL, <code>jsonb</code> pode ser suficiente para os atributos do catálogo. Se um segundo banco passar a atender um acesso importante, inclua no custo a sincronização, as falhas e a operação desse banco.</p>
+<blockquote>
+<p><strong>Para praticar:</strong> escolha um fluxo e complete a frase “Vou usar ___ porque a consulta principal é ___, a garantia exigida é ___ e o custo que aceito é ___”.</p>
+</blockquote>
+<p>Veja também <a href="#acid">ACID</a>, <a href="#sharding">sharding e partições</a> e <a href="#cap">teorema CAP</a>.</p>
+<h3>Referências</h3>
+<ul>
+<li><a href="https://www.postgresql.org/docs/current/ddl-constraints.html">PostgreSQL · Restrições de integridade</a> e <a href="https://www.postgresql.org/docs/current/datatype-json.html">tipos JSON</a></li>
+<li><a href="https://www.mongodb.com/docs/manual/data-modeling/">MongoDB · Modelagem de dados</a> e <a href="https://www.mongodb.com/docs/manual/data-modeling/best-practices/">incorporação ou referência de dados</a></li>
+<li><a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/modernization-rdbms-dynamodb/overview.html">DynamoDB · Visão geral</a>, <a href="https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadConsistency.html">consistência de leitura</a> e <a href="https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-uniform-load.html">distribuição de carga pela chave de partição</a></li>
+<li><a href="https://redis.io/docs/latest/develop/use-cases/cache-aside/">Redis · Cache-aside</a> e <a href="https://neo4j.com/docs/getting-started/appendix/graphdb-concepts/">Neo4j · Conceitos de grafos</a></li>
+<li><a href="https://cassandra.apache.org/doc/4.1/cassandra/data_modeling/intro.html">Cassandra · Modelagem orientada a consultas</a> e <a href="https://docs.aws.amazon.com/redshift/latest/dg/c_columnar_storage_disk_mem_mgmnt.html">Redshift · Armazenamento colunar</a></li>
+<li><a href="https://docs.pinecone.io/guides/search/semantic-search">Pinecone · Busca semântica</a></li>
+</ul>
+</div>
+</details></div>
       </section>
 
       <section id="licoes" class="panel" aria-labelledby="titulo-licoes">
@@ -945,7 +1060,9 @@ RETURNING saldo_centavos;
 <a class="lesson-card" href="#0002-catalogo-e-cap"><span>Escolha o que servir durante uma parti&#231;&#227;o</span><p>Reconhe&#231;a o compromisso entre consist&#234;ncia e disponibilidade.</p></a>
 <a class="lesson-card" href="#0003-plano-do-feed"><span>Me&#231;a o trabalho de uma consulta</span><p>Escolha a primeira evid&#234;ncia para uma listagem lenta.</p></a>
 <a class="lesson-card" href="#0004-estoque-concorrente"><span>Proteja a &#250;ltima unidade em estoque</span><p>Decida o que fazer quando a vers&#227;o j&#225; mudou.</p></a>
-<a class="lesson-card" href="#0005-home-region"><span>Roteie a leitura ap&#243;s uma escrita</span><p>Aplique read-your-writes no cen&#225;rio da home region.</p></a></div>
+<a class="lesson-card" href="#0005-home-region"><span>Roteie a leitura ap&#243;s uma escrita</span><p>Aplique read-your-writes no cen&#225;rio da home region.</p></a>
+<a class="lesson-card" href="#0006-modelo-do-catalogo"><span>Modele o cat&#225;logo pelas consultas</span><p>Escolha um modelo para atributos que variam por categoria.</p></a>
+<a class="lesson-card" href="#0007-consulta-analitica-colunar"><span>Escolha o armazenamento para uma agrega&#231;&#227;o</span><p>Reconhe&#231;a quando um relat&#243;rio se beneficia de armazenamento colunar.</p></a></div>
         <div class="note-body"><details class="topic" id="0001-transacao-de-transferencia"><summary>Desenhe o limite de uma transa&#231;&#227;o</summary><div class="lesson-content">
   <p>O caminho de uma requisi&#231;&#227;o passa pela API at&#233; o banco. Se a API executa um d&#233;bito e um cr&#233;dito, as duas mudan&#231;as formam uma &#250;nica opera&#231;&#227;o de neg&#243;cio. Uma transa&#231;&#227;o protege o conjunto e faz com que as mudan&#231;as s&#243; se tornem definitivas no commit.</p>
   <form class="exercise-form" data-correct="1">
@@ -1025,6 +1142,38 @@ RETURNING saldo_centavos;
   </form>
   <p class="lesson-links"><a href="#federacao">Abrir anotação</a><a href="#referencia">Referência rápida</a><a href="https://aws.amazon.com/blogs/architecture/disaster-recovery-dr-architecture-on-aws-part-iv-multi-site-active-active/">AWS &#183; Roteamento pela regi&#227;o principal</a></p>
   <p>Se quiser explorar outra resposta, leve a situação e sua justificativa ao chat.</p>
+</div></details>
+<details class="topic" id="0006-modelo-do-catalogo"><summary>Modele o cat&#225;logo pelas consultas</summary><div class="lesson-content">
+  <p>Um cat&#225;logo usa SKU e categoria em todos os produtos. Notebooks t&#234;m mem&#243;ria RAM, t&#234;nis t&#234;m material da sola e mochilas t&#234;m tipo de al&#231;a. A loja abre a ficha inteira pelo SKU e tamb&#233;m filtra notebooks pela quantidade de RAM.</p>
+  <form class="exercise-form" data-correct="2">
+    <fieldset class="exercise">
+      <legend>Qual modelo guarda os atributos em um objeto dentro da ficha e permite indexar o campo de RAM para o filtro?</legend>
+      <label class="choice"><input name="answer" type="radio" value="0" data-feedback="Grafos ajudam quando a consulta precisa percorrer conex&#245;es. Aqui a ficha &#233; lida como unidade e o filtro usa um atributo do produto." required> Grafos com rela&#231;&#245;es expl&#237;citas</label>
+<label class="choice"><input name="answer" type="radio" value="1" data-feedback="A busca vetorial &#233; adequada para similaridade entre descri&#231;&#245;es. O filtro de RAM compara um campo num&#233;rico." required> Vetores com busca sem&#226;ntica</label>
+<label class="choice"><input name="answer" type="radio" value="2" data-feedback="Cada produto pode ter os campos da sua categoria. Um &#237;ndice nos campos relevantes, como categoria e RAM, atende ao filtro." required> Documentos com atributos vari&#225;veis</label>
+<label class="choice"><input name="answer" type="radio" value="3" data-feedback="A chave resolve a leitura pelo SKU. Com o valor opaco para o banco, o filtro de RAM exigiria outra estrutura de acesso ou uma varredura feita pela aplica&#231;&#227;o." required> Chave-valor com valor opaco</label>
+      <button type="submit" class="button">Conferir resposta</button>
+      <p class="feedback" role="status"></p>
+    </fieldset>
+  </form>
+  <p class="lesson-links"><a href="#nosql">Abrir anotação</a><a href="#referencia">Referência rápida</a><a href="https://www.mongodb.com/docs/manual/data-modeling/">MongoDB &#183; Modelagem de dados</a></p>
+  <p>Se quiser explorar outra resposta, leve a situação e sua justificativa ao chat.</p>
+</div></details>
+<details class="topic" id="0007-consulta-analitica-colunar"><summary>Escolha o armazenamento para uma agrega&#231;&#227;o</summary><div class="lesson-content">
+  <p>A opera&#231;&#227;o consulta os eventos de um dispositivo por dia, um padr&#227;o que pode ser atendido por uma parti&#231;&#227;o no Cassandra. A equipe de an&#225;lise soma a receita por m&#234;s sobre o hist&#243;rico: precisa de data e valor em muitas linhas de uma tabela que tem dezenas de campos.</p>
+  <form class="exercise-form" data-correct="0">
+    <fieldset class="exercise">
+      <legend>Qual organiza&#231;&#227;o do armazenamento poupa mais leitura dos campos que esse relat&#243;rio dispensa?</legend>
+      <label class="choice"><input name="answer" type="radio" value="0" data-feedback="No armazenamento colunar, data e valor ficam em blocos pr&#243;prios. A consulta pode deixar de ler os blocos das demais colunas." required> Blocos com valores por coluna</label>
+<label class="choice"><input name="answer" type="radio" value="1" data-feedback="Cada bloco cont&#233;m todos os campos das linhas armazenadas. A leitura traz campos que a agrega&#231;&#227;o descarta." required> Blocos com linhas completas cont&#237;guas</label>
+<label class="choice"><input name="answer" type="radio" value="2" data-feedback="Essa chave ajuda a localizar os eventos de um dispositivo em um dia. O relat&#243;rio cruza parti&#231;&#245;es e continua precisando acessar data e valor." required> Parti&#231;&#245;es por dispositivo e dia</label>
+<label class="choice"><input name="answer" type="radio" value="3" data-feedback="R&#233;plicas podem distribuir as leituras. A organiza&#231;&#227;o dos blocos ainda determina quais campos s&#227;o lidos em cada regi&#227;o." required> R&#233;plicas com c&#243;pias por regi&#227;o</label>
+      <button type="submit" class="button">Conferir resposta</button>
+      <p class="feedback" role="status"></p>
+    </fieldset>
+  </form>
+  <p class="lesson-links"><a href="#nosql">Abrir anotação</a><a href="#referencia">Referência rápida</a><a href="https://docs.aws.amazon.com/redshift/latest/dg/c_columnar_storage_disk_mem_mgmnt.html">Amazon Redshift &#183; Armazenamento colunar</a></p>
+  <p>Se quiser explorar outra resposta, leve a situação e sua justificativa ao chat.</p>
 </div></details></div>
       </section>
 
@@ -1096,10 +1245,54 @@ RETURNING saldo_centavos;
 </tr>
 </tbody>
 </table>
+<h3>Modelos por padrão de acesso</h3>
+<table>
+<thead>
+<tr>
+<th>Consulta principal</th>
+<th>Modelo a considerar</th>
+<th>O que conferir</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Buscar um valor pelo ID</td>
+<td>Chave-valor</td>
+<td>A chave distribui a carga? Se for cache, qual atraso é aceitável?</td>
+</tr>
+<tr>
+<td>Ler uma ficha e filtrar atributos por categoria</td>
+<td>Documentos ou SQL com <code>jsonb</code></td>
+<td>Quais campos precisam de validação e índice?</td>
+</tr>
+<tr>
+<td>Percorrer relações a vários saltos</td>
+<td>Grafo</td>
+<td>Quais relações e profundidades a consulta precisa percorrer?</td>
+</tr>
+<tr>
+<td>Listar eventos de um dispositivo em um dia</td>
+<td><em>Wide-column</em></td>
+<td>A consulta informa a chave de partição e usa a ordenação prevista?</td>
+</tr>
+<tr>
+<td>Encontrar descrições parecidas</td>
+<td>Busca vetorial</td>
+<td>Os <em>embeddings</em> e os filtros recuperam resultados relevantes?</td>
+</tr>
+<tr>
+<td>Agregar poucas colunas de muitas linhas</td>
+<td>Armazenamento colunar</td>
+<td>Quais blocos podem ser ignorados? Quão recente precisa ser o relatório?</td>
+</tr>
+</tbody>
+</table>
 <h3>Termos para recuperar de memória</h3>
 <ul>
 <li><strong>ACID</strong> reúne atomicidade, consistência, isolamento e durabilidade. <strong>BASE</strong> descreve disponibilidade, estado que pode evoluir em segundo plano e consistência eventual.</li>
 <li><strong>Partição lógica</strong> agrupa dados pela chave. <strong>Shard</strong> hospeda um subconjunto dos dados e pode reunir várias partições lógicas.</li>
+<li><strong>Partição quente</strong> concentra tantas operações que limita a vazão, mesmo com capacidade livre em outras partições.</li>
+<li><strong>Esquema flexível</strong> permite campos diferentes entre registros. Campos usados em regras ou filtros ainda precisam de contratos claros.</li>
 <li><strong>MVCC</strong> mantém versões das linhas para que as leituras observem os dados visíveis ao comando ou à transação, conforme o isolamento.</li>
 <li><strong>Atualização perdida</strong> ocorre quando uma escrita sobrescreve outra com base em um estado antigo. <strong>Deadlock</strong> é um ciclo em que transações aguardam recursos umas das outras.</li>
 <li><strong>Federação</strong>, no desenho da aula, coordena o acesso aos bancos de mais de uma região. O roteador, o coordenador de consultas e o agregador têm funções distintas.</li>

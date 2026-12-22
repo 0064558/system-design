@@ -83,5 +83,39 @@
     "note": "federacao",
     "source": "https://aws.amazon.com/blogs/architecture/disaster-recovery-dr-architecture-on-aws-part-iv-multi-site-active-active/",
     "sourceTitle": "AWS · Roteamento pela região principal"
+  },
+  {
+    "id": "0006-modelo-do-catalogo",
+    "title": "Modele o catálogo pelas consultas",
+    "summary": "Escolha um modelo para atributos que variam por categoria.",
+    "concept": "Um catálogo usa SKU e categoria em todos os produtos. Notebooks têm memória RAM, tênis têm material da sola e mochilas têm tipo de alça. A loja abre a ficha inteira pelo SKU e também filtra notebooks pela quantidade de RAM.",
+    "question": "Qual modelo guarda os atributos em um objeto dentro da ficha e permite indexar o campo de RAM para o filtro?",
+    "answers": [
+      ["Grafos com relações explícitas", "Grafos ajudam quando a consulta precisa percorrer conexões. Aqui a ficha é lida como unidade e o filtro usa um atributo do produto."],
+      ["Vetores com busca semântica", "A busca vetorial é adequada para similaridade entre descrições. O filtro de RAM compara um campo numérico."],
+      ["Documentos com atributos variáveis", "Cada produto pode ter os campos da sua categoria. Um índice nos campos relevantes, como categoria e RAM, atende ao filtro."],
+      ["Chave-valor com valor opaco", "A chave resolve a leitura pelo SKU. Com o valor opaco para o banco, o filtro de RAM exigiria outra estrutura de acesso ou uma varredura feita pela aplicação."]
+    ],
+    "correct": 2,
+    "note": "nosql",
+    "source": "https://www.mongodb.com/docs/manual/data-modeling/",
+    "sourceTitle": "MongoDB · Modelagem de dados"
+  },
+  {
+    "id": "0007-consulta-analitica-colunar",
+    "title": "Escolha o armazenamento para uma agregação",
+    "summary": "Reconheça quando um relatório se beneficia de armazenamento colunar.",
+    "concept": "A operação consulta os eventos de um dispositivo por dia, um padrão que pode ser atendido por uma partição no Cassandra. A equipe de análise soma a receita por mês sobre o histórico: precisa de data e valor em muitas linhas de uma tabela que tem dezenas de campos.",
+    "question": "Qual organização do armazenamento poupa mais leitura dos campos que esse relatório dispensa?",
+    "answers": [
+      ["Blocos com valores por coluna", "No armazenamento colunar, data e valor ficam em blocos próprios. A consulta pode deixar de ler os blocos das demais colunas."],
+      ["Blocos com linhas completas contíguas", "Cada bloco contém todos os campos das linhas armazenadas. A leitura traz campos que a agregação descarta."],
+      ["Partições por dispositivo e dia", "Essa chave ajuda a localizar os eventos de um dispositivo em um dia. O relatório cruza partições e continua precisando acessar data e valor."],
+      ["Réplicas com cópias por região", "Réplicas podem distribuir as leituras. A organização dos blocos ainda determina quais campos são lidos em cada região."]
+    ],
+    "correct": 0,
+    "note": "nosql",
+    "source": "https://docs.aws.amazon.com/redshift/latest/dg/c_columnar_storage_disk_mem_mgmnt.html",
+    "sourceTitle": "Amazon Redshift · Armazenamento colunar"
   }
 ]

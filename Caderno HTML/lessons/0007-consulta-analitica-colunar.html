@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Escolha o armazenamento para uma agrega&#231;&#227;o</title>
+  <link rel="stylesheet" href="../assets/caderno.css">
+</head>
+<body id="inicio">
+<a class="skip" href="#conteudo">Ir para o conteúdo</a>
+<header class="masthead"><div class="frame">
+  <a class="brand" href="../index.html#inicio"><strong aria-hidden="true">SD</strong>Caderno</a>
+  <nav class="nav" aria-label="Navegação principal">
+    <a href="../index.html#anotacoes">Notas</a>
+    <a href="../index.html#licoes">Lições</a>
+    <a href="../index.html#revisao">Revisão</a>
+  </nav>
+</div></header>
+<main id="conteudo" class="frame prose standalone">
+  <h1>Escolha o armazenamento para uma agrega&#231;&#227;o</h1>
+  <div class="lesson-content">
+  <p>A opera&#231;&#227;o consulta os eventos de um dispositivo por dia, um padr&#227;o que pode ser atendido por uma parti&#231;&#227;o no Cassandra. A equipe de an&#225;lise soma a receita por m&#234;s sobre o hist&#243;rico: precisa de data e valor em muitas linhas de uma tabela que tem dezenas de campos.</p>
+  <form class="exercise-form" data-correct="0">
+    <fieldset class="exercise">
+      <legend>Qual organiza&#231;&#227;o do armazenamento poupa mais leitura dos campos que esse relat&#243;rio dispensa?</legend>
+      <label class="choice"><input name="answer" type="radio" value="0" data-feedback="No armazenamento colunar, data e valor ficam em blocos pr&#243;prios. A consulta pode deixar de ler os blocos das demais colunas." required> Blocos com valores por coluna</label>
+<label class="choice"><input name="answer" type="radio" value="1" data-feedback="Cada bloco cont&#233;m todos os campos das linhas armazenadas. A leitura traz campos que a agrega&#231;&#227;o descarta." required> Blocos com linhas completas cont&#237;guas</label>
+<label class="choice"><input name="answer" type="radio" value="2" data-feedback="Essa chave ajuda a localizar os eventos de um dispositivo em um dia. O relat&#243;rio cruza parti&#231;&#245;es e continua precisando acessar data e valor." required> Parti&#231;&#245;es por dispositivo e dia</label>
+<label class="choice"><input name="answer" type="radio" value="3" data-feedback="R&#233;plicas podem distribuir as leituras. A organiza&#231;&#227;o dos blocos ainda determina quais campos s&#227;o lidos em cada regi&#227;o." required> R&#233;plicas com c&#243;pias por regi&#227;o</label>
+      <button type="submit" class="button">Conferir resposta</button>
+      <p class="feedback" role="status"></p>
+    </fieldset>
+  </form>
+  <p class="lesson-links"><a href="../index.html#nosql">Abrir anotação</a><a href="../index.html#referencia">Referência rápida</a><a href="https://docs.aws.amazon.com/redshift/latest/dg/c_columnar_storage_disk_mem_mgmnt.html">Amazon Redshift &#183; Armazenamento colunar</a></p>
+  <p>Se quiser explorar outra resposta, leve a situação e sua justificativa ao chat.</p>
+</div>
+  <p class="lesson-links"><a href="../index.html#licoes">Todas as lições</a><a href="../reference/bancos-de-dados.html">Referência para imprimir</a><a href="../index.html#revisao">Revisar com flashcards e quiz</a></p>
+</main>
+<script src="../assets/caderno.js"></script>
+</body>
+</html>

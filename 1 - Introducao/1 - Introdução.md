@@ -54,4 +54,4 @@ Se muitas requisições consultarem os mesmos links, um cache pode reduzir a car
 ---
 # ***Referências***
 
-- [[6 - Full Notes/System Design/2 - Bancos de Dados/1 - Introdução|Banco de dados]]
+- [[6 - Full Notes/System Design/2 - Bancos de Dados/SQL/1 - Introdução|Banco de dados]]

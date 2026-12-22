@@ -84,10 +84,54 @@
 </tr>
 </tbody>
 </table>
+<h2>Modelos por padrão de acesso</h2>
+<table>
+<thead>
+<tr>
+<th>Consulta principal</th>
+<th>Modelo a considerar</th>
+<th>O que conferir</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Buscar um valor pelo ID</td>
+<td>Chave-valor</td>
+<td>A chave distribui a carga? Se for cache, qual atraso é aceitável?</td>
+</tr>
+<tr>
+<td>Ler uma ficha e filtrar atributos por categoria</td>
+<td>Documentos ou SQL com <code>jsonb</code></td>
+<td>Quais campos precisam de validação e índice?</td>
+</tr>
+<tr>
+<td>Percorrer relações a vários saltos</td>
+<td>Grafo</td>
+<td>Quais relações e profundidades a consulta precisa percorrer?</td>
+</tr>
+<tr>
+<td>Listar eventos de um dispositivo em um dia</td>
+<td><em>Wide-column</em></td>
+<td>A consulta informa a chave de partição e usa a ordenação prevista?</td>
+</tr>
+<tr>
+<td>Encontrar descrições parecidas</td>
+<td>Busca vetorial</td>
+<td>Os <em>embeddings</em> e os filtros recuperam resultados relevantes?</td>
+</tr>
+<tr>
+<td>Agregar poucas colunas de muitas linhas</td>
+<td>Armazenamento colunar</td>
+<td>Quais blocos podem ser ignorados? Quão recente precisa ser o relatório?</td>
+</tr>
+</tbody>
+</table>
 <h2>Termos para recuperar de memória</h2>
 <ul>
 <li><strong>ACID</strong> reúne atomicidade, consistência, isolamento e durabilidade. <strong>BASE</strong> descreve disponibilidade, estado que pode evoluir em segundo plano e consistência eventual.</li>
 <li><strong>Partição lógica</strong> agrupa dados pela chave. <strong>Shard</strong> hospeda um subconjunto dos dados e pode reunir várias partições lógicas.</li>
+<li><strong>Partição quente</strong> concentra tantas operações que limita a vazão, mesmo com capacidade livre em outras partições.</li>
+<li><strong>Esquema flexível</strong> permite campos diferentes entre registros. Campos usados em regras ou filtros ainda precisam de contratos claros.</li>
 <li><strong>MVCC</strong> mantém versões das linhas para que as leituras observem os dados visíveis ao comando ou à transação, conforme o isolamento.</li>
 <li><strong>Atualização perdida</strong> ocorre quando uma escrita sobrescreve outra com base em um estado antigo. <strong>Deadlock</strong> é um ciclo em que transações aguardam recursos umas das outras.</li>
 <li><strong>Federação</strong>, no desenho da aula, coordena o acesso aos bancos de mais de uma região. O roteador, o coordenador de consultas e o agregador têm funções distintas.</li>

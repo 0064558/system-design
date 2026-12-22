@@ -4,7 +4,7 @@ Responda em voz alta antes de expandir cada cartão. Clique na seta para conferi
 
 ## Fundamentos e modelos de dados
 
-[[./1 - Introdução|Introdução]]
+[[6 - Full Notes/System Design/2 - Bancos de Dados/SQL/1 - Introdução|Introdução]]
 
 > [!question]- O que significa persistir dados?
 > Guardá-los em um meio que permita recuperá-los após o encerramento ou reinício do processo. Dados mantidos apenas na RAM são voláteis.
