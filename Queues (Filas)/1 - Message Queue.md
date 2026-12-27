@@ -45,6 +45,10 @@ Ao solicitar um relatório, a API publica `GerarRelatorio` com o ID da tarefa e 
 - **RabbitMQ.** Intermediário (*broker*) de mensagens. Um *exchange* encaminha as mensagens às filas e permite fazer fan-out.
 - **Apache Kafka.** Plataforma de eventos que mantém registros em tópicos conforme a política de retenção. Consumidores podem reler eventos retidos e a ordem é garantida dentro de cada partição.
 
+## Revisão
+
+[[Flashcards - Filas de Mensagens|Flashcards]] · [[Quiz - Filas de Mensagens|Quiz de 5 perguntas]]
+
 ---
 # ***Referências***
 

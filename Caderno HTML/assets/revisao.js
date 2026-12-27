@@ -16,7 +16,7 @@ function saveReviewState(key, value) {
 }
 
 function startDeck(deck) {
-  const storageKey = 'system-design:flashcards:v1';
+  const storageKey = deck.dataset.deck;
   const marks = new Map(Object.entries(readReviewState(storageKey)));
   const groups = [...deck.querySelectorAll('.card-group')];
   const cards = groups.flatMap((group) => [...group.querySelectorAll('.flashcard')]);
@@ -114,11 +114,12 @@ function startDeck(deck) {
 }
 
 function startReviewQuiz(form) {
-  const storageKey = 'system-design:quiz:v1';
+  const storageKey = form.dataset.reviewQuiz;
   const restored = readReviewState(storageKey);
   const steps = [...form.querySelectorAll('.quiz-step')];
   const questions = [...form.querySelectorAll('.quiz-question')];
   const objective = questions.filter((question) => question.dataset.correct);
+  const hasPracticalQuestions = objective.length < questions.length;
   const count = form.querySelector('[data-quiz-count]');
   const progress = form.querySelector('[data-quiz-progress]');
   const result = form.querySelector('[data-quiz-result]');
@@ -147,6 +148,7 @@ function startReviewQuiz(form) {
 
   const isAnswered = (question) => Boolean(getAnswer(question).trim());
   let submitted = Boolean(restored.submitted) && questions.every(isAnswered);
+  copy.hidden = !hasPracticalQuestions;
   form.querySelector('[data-quiz-controls]').hidden = false;
   form.querySelector('[data-quiz-actions]').hidden = false;
 
@@ -194,9 +196,10 @@ function startReviewQuiz(form) {
         else if (submitted && option.value === answer) choice.dataset.evaluation = 'incorrect';
       }
     }
-    result.textContent = submitted
-      ? `${points} de ${objective.length} pontos nas objetivas. Copie suas respostas para corrigir as questões práticas no chat.`
-      : '';
+    const scoreSuffix = hasPracticalQuestions
+      ? ' nas objetivas. Copie suas respostas para corrigir as questões práticas no chat.'
+      : '.';
+    result.textContent = submitted ? `${points} de ${objective.length} pontos${scoreSuffix}` : '';
   }
 
   function goTo(index, scroll = false) {
@@ -258,7 +261,5 @@ function startReviewQuiz(form) {
   grade();
 }
 
-const reviewDeck = document.querySelector('[data-deck]');
-if (reviewDeck) startDeck(reviewDeck);
-const reviewQuiz = document.querySelector('[data-review-quiz]');
-if (reviewQuiz) startReviewQuiz(reviewQuiz);
+for (const deck of document.querySelectorAll('[data-deck]')) startDeck(deck);
+for (const quiz of document.querySelectorAll('[data-review-quiz]')) startReviewQuiz(quiz);

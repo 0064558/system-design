@@ -1096,6 +1096,8 @@ RETURNING saldo_centavos;
 <li><strong>RabbitMQ.</strong> Intermediário (<em>broker</em>) de mensagens. Um <em>exchange</em> encaminha as mensagens às filas e permite fazer fan-out.</li>
 <li><strong>Apache Kafka.</strong> Plataforma de eventos que mantém registros em tópicos conforme a política de retenção. Consumidores podem reler eventos retidos e a ordem é garantida dentro de cada partição.</li>
 </ul>
+<h4>Revisão</h4>
+<p><a href="#flashcards-filas">Flashcards</a> · <a href="#quiz-filas">Quiz de 5 perguntas</a></p>
 <hr />
 <h3>Referências</h3>
 <ul>
@@ -1358,7 +1360,8 @@ RETURNING saldo_centavos;
 
       <section id="revisao" class="panel" aria-labelledby="titulo-revisao">
         <h2 id="titulo-revisao">Revisão</h2>
-        <details class="topic" id="flashcards"><summary>Flashcards · 45 cartões</summary><div class="note-body"><div class="deck" data-deck>
+        <h3 class="note-group">Bancos de dados</h3>
+        <details class="topic" id="flashcards"><summary>Flashcards · 45 cartões</summary><div class="note-body"><div class="deck" data-deck="system-design:flashcards:v1">
   <div class="study-bar" data-deck-controls hidden>
     <div class="study-meter"><output data-deck-count aria-live="polite"></output><progress data-deck-progress aria-label="Cartões lembrados" value="0" max="1"></progress></div>
     <div class="study-filters">
@@ -1632,7 +1635,7 @@ RETURNING saldo_centavos;
 <p>Você identificou que a preferência deve ir para o banco de escrita. O destino específico é o <strong>primário de <code>us-east-1</code></strong>, a <em>home region</em> do usuário. Para o total global, a federação soma <strong>um subtotal por conjunto de pedidos</strong>, consultando uma única fonte para cada conjunto. Assim, uma réplica pode servir à consulta sem que suas cópias entrem na soma como pedidos adicionais.</p>
 </div>
 </details>
-<form class="review-quiz" data-review-quiz>
+<form class="review-quiz" data-review-quiz="system-design:quiz:v1">
   <p class="quiz-intro">Responda no seu ritmo. As objetivas valem 5 pontos e as práticas, 20.</p>
   <div class="study-bar" data-quiz-controls hidden>
     <div class="study-meter"><output data-quiz-count aria-live="polite"></output><progress data-quiz-progress aria-label="Questões respondidas" value="0" max="15"></progress></div>
@@ -1787,6 +1790,151 @@ RETURNING saldo_centavos;
   <p class="study-status" data-quiz-message role="status"></p>
   <label class="quiz-writing" data-quiz-export hidden>Respostas para copiar<textarea rows="8" readonly></textarea></label>
 </form></div></details>
+        <h3 class="note-group">Filas de mensagens</h3>
+        <details class="topic" id="flashcards-filas"><summary>Flashcards · 9 cartões</summary><div class="note-body"><div class="deck" data-deck="system-design:flashcards:filas:v1">
+  <div class="study-bar" data-deck-controls hidden>
+    <div class="study-meter"><output data-deck-count aria-live="polite"></output><progress data-deck-progress aria-label="Cartões lembrados" value="0" max="1"></progress></div>
+    <div class="study-filters">
+      <label>Assunto <select data-deck-topic><option value="">Todos</option></select></label>
+      <label>Mostrar <select data-deck-status><option value="all">Todos os cartões</option><option value="review">Para rever</option><option value="new">Ainda sem marcação</option><option value="known">Lembrados</option></select></label>
+    </div>
+  </div>
+  <div class="deck-stage">
+    <p class="deck-empty" data-deck-empty hidden></p>
+    <section class="card-group" data-topic="Fluxo e capacidade"><h3 class="card-topic">Fluxo e capacidade</h3><details class="flashcard" data-key="O que fazem o produtor, a fila e o consumidor?">
+  <summary><span class="card-prompt">O que fazem o produtor, a fila e o consumidor?</span><span class="card-reveal" aria-hidden="true"></span></summary>
+  <div class="card-answer"><p>O <strong>produtor</strong> publica a mensagem. A <strong>fila</strong> a guarda até a entrega. O <strong>consumidor</strong> recebe a mensagem, executa a tarefa e confirma o processamento depois do sucesso.</p>
+</div>
+</details>
+<details class="flashcard" data-key="O que significa uma API responder `202 Accepted` depois de enfileirar uma tarefa?">
+  <summary><span class="card-prompt">O que significa uma API responder <code>202 Accepted</code> depois de enfileirar uma tarefa?</span><span class="card-reveal" aria-hidden="true"></span></summary>
+  <div class="card-answer"><p>A tarefa foi aceita para processamento assíncrono. O cliente pode usar o ID da tarefa para consultar o status.</p>
+</div>
+</details>
+<details class="flashcard" data-key="Se entram 100 mensagens por segundo e os workers processam 60, o que acontece?">
+  <summary><span class="card-prompt">Se entram 100 mensagens por segundo e os workers processam 60, o que acontece?</span><span class="card-reveal" aria-hidden="true"></span></summary>
+  <div class="card-answer"><p>A fila cresce em <strong>40 mensagens por segundo</strong>. Para reduzir o acúmulo enquanto chegam novas mensagens, a taxa de processamento precisa superar a de entrada.</p>
+</div>
+</details><p class="card-sources"><a href="#fila-de-mensagens">Nota de filas de mensagens</a></p></section>
+<section class="card-group" data-topic="Falhas e reentregas"><h3 class="card-topic">Falhas e reentregas</h3><details class="flashcard" data-key="Quando o consumidor deve enviar o ACK e o que pode acontecer se ele cair antes?">
+  <summary><span class="card-prompt">Quando o consumidor deve enviar o ACK e o que pode acontecer se ele cair antes?</span><span class="card-reveal" aria-hidden="true"></span></summary>
+  <div class="card-answer"><p>Depois que o trabalho foi concluído e o resultado necessário foi salvo. Se cair antes do ACK, a mensagem pode ser entregue novamente, mesmo que o trabalho já tenha sido feito.</p>
+</div>
+</details>
+<details class="flashcard" data-key="Como tornar idempotente a grava&#231;&#227;o de um relat&#243;rio?">
+  <summary><span class="card-prompt">Como tornar idempotente a gravação de um relatório?</span><span class="card-reveal" aria-hidden="true"></span></summary>
+  <div class="card-answer"><p>Use o mesmo ID da tarefa em todas as entregas e uma restrição de unicidade no banco. Se o relatório com esse ID já existe, o worker pode confirmar a mensagem após verificar que a tarefa foi concluída.</p>
+</div>
+</details>
+<details class="flashcard" data-key="Quando tentar de novo e quando usar uma DLQ?">
+  <summary><span class="card-prompt">Quando tentar de novo e quando usar uma DLQ?</span><span class="card-reveal" aria-hidden="true"></span></summary>
+  <div class="card-answer"><p>Faça novas tentativas com intervalo para falhas temporárias. Ao atingir o limite configurado, uma <strong>DLQ</strong> pode receber a mensagem para análise e eventual reprocessamento.</p>
+</div>
+</details><p class="card-sources"><a href="#fila-de-mensagens">Nota de filas de mensagens</a></p></section>
+<section class="card-group" data-topic="Distribui&#231;&#227;o e ordem"><h3 class="card-topic">Distribui&#231;&#227;o e ordem</h3><details class="flashcard" data-key="Quando usar v&#225;rios workers na mesma fila e quando usar fan-out?">
+  <summary><span class="card-prompt">Quando usar vários workers na mesma fila e quando usar fan-out?</span><span class="card-reveal" aria-hidden="true"></span></summary>
+  <div class="card-answer"><p>Use vários workers na mesma fila para <strong>dividir tarefas</strong>. Use <strong>fan-out</strong> quando cada serviço interessado precisa receber o mesmo evento, como estoque e notificações recebendo <code>PedidoCriado</code>.</p>
+</div>
+</details>
+<details class="flashcard" data-key="Por que a ordem de entrega pode ser diferente da ordem de conclus&#227;o?">
+  <summary><span class="card-prompt">Por que a ordem de entrega pode ser diferente da ordem de conclusão?</span><span class="card-reveal" aria-hidden="true"></span></summary>
+  <div class="card-answer"><p>Com dois workers, uma tarefa entregue primeiro pode demorar mais que a segunda. Se a ordem de conclusão importa, controle o processamento das tarefas que precisam manter a sequência.</p>
+</div>
+</details>
+<details class="flashcard" data-key="O que acontece com as mensagens de uma fila em mem&#243;ria se o processo reiniciar?">
+  <summary><span class="card-prompt">O que acontece com as mensagens de uma fila em memória se o processo reiniciar?</span><span class="card-reveal" aria-hidden="true"></span></summary>
+  <div class="card-answer"><p>As mensagens pendentes se perdem. Para recuperá-las após um reinício, a fila precisa persistir as mensagens.</p>
+</div>
+</details><p class="card-sources"><a href="#fila-de-mensagens">Nota de filas de mensagens</a></p></section>
+  </div>
+  <div class="deck-actions" data-deck-actions hidden>
+    <div class="study-actions">
+      <button class="study-button" data-deck-prev type="button">← Anterior</button>
+      <button class="study-button" data-deck-next type="button">Próximo →</button>
+    </div>
+    <div class="study-actions" aria-label="Como foi sua resposta?">
+      <button class="study-button" data-mark="review" type="button" aria-pressed="false">Rever</button>
+      <button class="study-button primary" data-mark="known" type="button" aria-pressed="false">Lembrei</button>
+    </div>
+  </div>
+  <p class="study-status" data-deck-message role="status"></p>
+</div></div></details>
+        <details class="topic" id="quiz-filas"><summary>Quiz · 5 questões</summary><div class="note-body">
+<form class="review-quiz" data-review-quiz="system-design:quiz:filas:v1">
+  <p class="quiz-intro">Escolha uma alternativa por questão. Cada acerto vale 1 ponto.</p>
+  <div class="study-bar" data-quiz-controls hidden>
+    <div class="study-meter"><output data-quiz-count aria-live="polite"></output><progress data-quiz-progress aria-label="Questões respondidas" value="0" max="5"></progress></div>
+    <nav class="quiz-steps" aria-label="Questões do quiz"><button class="quiz-step" type="button" aria-label="Questão 1">1</button>
+<button class="quiz-step" type="button" aria-label="Questão 2">2</button>
+<button class="quiz-step" type="button" aria-label="Questão 3">3</button>
+<button class="quiz-step" type="button" aria-label="Questão 4">4</button>
+<button class="quiz-step" type="button" aria-label="Questão 5">5</button></nav>
+  </div>
+  <p class="quiz-result" data-quiz-result role="status" tabindex="-1" hidden></p>
+  <fieldset class="quiz-question" data-number="1" data-key="1. Pico de mensagens" data-correct="C" data-explanation="Entram 120 e saem 80 por segundo. A diferen&#231;a de 40 fica pendente.">
+  <legend tabindex="-1"><span class="quiz-kind">Múltipla escolha · 1 ponto</span><span>1. Pico de mensagens</span></legend>
+  <div class="quiz-prompt"><p>Durante um pico, chegam 120 mensagens por segundo e os workers concluem 80 por segundo. O que acontece enquanto essas taxas se mantêm?</p>
+</div>
+  <div class="quiz-choices"><label class="quiz-choice"><input name="question-1" type="radio" value="A"><span class="choice-letter">A</span><span>O número de mensagens pendentes fica estável.</span></label>
+<label class="quiz-choice"><input name="question-1" type="radio" value="B"><span class="choice-letter">B</span><span>A fila cresce em 80 mensagens por segundo.</span></label>
+<label class="quiz-choice"><input name="question-1" type="radio" value="C"><span class="choice-letter">C</span><span>A fila cresce em 40 mensagens por segundo.</span></label>
+<label class="quiz-choice"><input name="question-1" type="radio" value="D"><span class="choice-letter">D</span><span>A fila diminui em 40 mensagens por segundo.</span></label></div>
+  <p class="quiz-feedback" hidden></p>
+</fieldset>
+<fieldset class="quiz-question" data-number="2" data-key="2. Falha depois de salvar" data-correct="A" data-explanation="O ID &#250;nico identifica a mesma tarefa em cada entrega e impede um segundo registro para ela.">
+  <legend tabindex="-1"><span class="quiz-kind">Múltipla escolha · 1 ponto</span><span>2. Falha depois de salvar</span></legend>
+  <div class="quiz-prompt"><p>Um worker salva um relatório no banco e cai antes do ACK. A fila entrega a mesma mensagem de novo. Como evitar criar outro relatório para a mesma tarefa?</p>
+</div>
+  <div class="quiz-choices"><label class="quiz-choice"><input name="question-2" type="radio" value="A"><span class="choice-letter">A</span><span>Usar o ID original da tarefa como chave única, verificar se o relatório já foi salvo e confirmar a mensagem.</span></label>
+<label class="quiz-choice"><input name="question-2" type="radio" value="B"><span class="choice-letter">B</span><span>Gerar um ID novo por tentativa e confirmar depois da gravação.</span></label>
+<label class="quiz-choice"><input name="question-2" type="radio" value="C"><span class="choice-letter">C</span><span>Guardar em memória os IDs recebidos, sem verificar o resultado no banco.</span></label>
+<label class="quiz-choice"><input name="question-2" type="radio" value="D"><span class="choice-letter">D</span><span>Repetir a gravação e aumentar o intervalo de reentrega.</span></label></div>
+  <p class="quiz-feedback" hidden></p>
+</fieldset>
+<fieldset class="quiz-question" data-number="3" data-key="3. Mensagem inv&#225;lida" data-correct="D" data-explanation="A DLQ guarda a mensagem que atingiu o limite para investiga&#231;&#227;o antes de uma eventual nova tentativa.">
+  <legend tabindex="-1"><span class="quiz-kind">Múltipla escolha · 1 ponto</span><span>3. Mensagem inv&#225;lida</span></legend>
+  <div class="quiz-prompt"><p>Uma mensagem tem um campo obrigatório ausente e atingiu o limite de tentativas. Onde ela pode ser guardada para investigar a falha?</p>
+</div>
+  <div class="quiz-choices"><label class="quiz-choice"><input name="question-3" type="radio" value="A"><span class="choice-letter">A</span><span>Na fila principal, para tentar imediatamente e sem limite.</span></label>
+<label class="quiz-choice"><input name="question-3" type="radio" value="B"><span class="choice-letter">B</span><span>Na fila de tarefas concluídas, após confirmar o sucesso.</span></label>
+<label class="quiz-choice"><input name="question-3" type="radio" value="C"><span class="choice-letter">C</span><span>No cache de status das tarefas em andamento.</span></label>
+<label class="quiz-choice"><input name="question-3" type="radio" value="D"><span class="choice-letter">D</span><span>Em uma DLQ, para análise e eventual reprocessamento.</span></label></div>
+  <p class="quiz-feedback" hidden></p>
+</fieldset>
+<fieldset class="quiz-question" data-number="4" data-key="4. Mesmo evento para dois servi&#231;os" data-correct="B" data-explanation="No fan-out, cada servi&#231;o recebe sua pr&#243;pria c&#243;pia. Consumidores de uma fila de trabalho dividem as entregas.">
+  <legend tabindex="-1"><span class="quiz-kind">Múltipla escolha · 1 ponto</span><span>4. Mesmo evento para dois servi&#231;os</span></legend>
+  <div class="quiz-prompt"><p>O serviço de estoque e o de notificações precisam reagir ao mesmo evento <code>PedidoCriado</code>. Qual configuração atende a esse fluxo?</p>
+</div>
+  <div class="quiz-choices"><label class="quiz-choice"><input name="question-4" type="radio" value="A"><span class="choice-letter">A</span><span>Colocar os dois serviços como consumidores da mesma fila de trabalho.</span></label>
+<label class="quiz-choice"><input name="question-4" type="radio" value="B"><span class="choice-letter">B</span><span>Usar fan-out para encaminhar uma cópia do evento a cada serviço, em filas independentes.</span></label>
+<label class="quiz-choice"><input name="question-4" type="radio" value="C"><span class="choice-letter">C</span><span>Configurar uma fila FIFO com um grupo por pedido para os dois serviços consumirem.</span></label>
+<label class="quiz-choice"><input name="question-4" type="radio" value="D"><span class="choice-letter">D</span><span>Aumentar o número de workers de estoque na fila compartilhada.</span></label></div>
+  <p class="quiz-feedback" hidden></p>
+</fieldset>
+<fieldset class="quiz-question" data-number="5" data-key="5. Resposta da API" data-correct="C" data-explanation="O c&#243;digo 202 comunica a aceita&#231;&#227;o da tarefa. O ID permite acompanhar o processamento.">
+  <legend tabindex="-1"><span class="quiz-kind">Múltipla escolha · 1 ponto</span><span>5. Resposta da API</span></legend>
+  <div class="quiz-prompt"><p>A API enfileirou a geração de um relatório e respondeu <code>202 Accepted</code> com o ID da tarefa. O que o cliente pode concluir?</p>
+</div>
+  <div class="quiz-choices"><label class="quiz-choice"><input name="question-5" type="radio" value="A"><span class="choice-letter">A</span><span>O worker já concluiu o relatório.</span></label>
+<label class="quiz-choice"><input name="question-5" type="radio" value="B"><span class="choice-letter">B</span><span>O worker já confirmou a mensagem com ACK.</span></label>
+<label class="quiz-choice"><input name="question-5" type="radio" value="C"><span class="choice-letter">C</span><span>A tarefa foi aceita e o cliente pode consultar seu status com o ID.</span></label>
+<label class="quiz-choice"><input name="question-5" type="radio" value="D"><span class="choice-letter">D</span><span>A API vai devolver o relatório pronto na mesma resposta.</span></label></div>
+  <p class="quiz-feedback" hidden></p>
+</fieldset>
+  <div class="quiz-actions" data-quiz-actions hidden>
+    <div class="study-actions">
+      <button type="button" class="study-button" data-quiz-prev>← Anterior</button>
+      <button type="button" class="study-button" data-quiz-next>Próxima →</button>
+    </div>
+    <div class="study-actions">
+      <button type="button" class="study-button" data-quiz-copy>Copiar para correção</button>
+      <button type="submit" class="study-button primary" data-quiz-submit>Entregar quiz</button>
+      <button type="button" class="study-button primary" data-quiz-edit hidden>Editar respostas</button>
+    </div>
+  </div>
+  <p class="study-status" data-quiz-message role="status"></p>
+  <label class="quiz-writing" data-quiz-export hidden>Respostas para copiar<textarea rows="8" readonly></textarea></label>
+</form></div></details>
       </section>
     </div>
   </div>
@@ -1886,7 +2034,7 @@ function saveReviewState(key, value) {
 }
 
 function startDeck(deck) {
-  const storageKey = 'system-design:flashcards:v1';
+  const storageKey = deck.dataset.deck;
   const marks = new Map(Object.entries(readReviewState(storageKey)));
   const groups = [...deck.querySelectorAll('.card-group')];
   const cards = groups.flatMap((group) => [...group.querySelectorAll('.flashcard')]);
@@ -1984,11 +2132,12 @@ function startDeck(deck) {
 }
 
 function startReviewQuiz(form) {
-  const storageKey = 'system-design:quiz:v1';
+  const storageKey = form.dataset.reviewQuiz;
   const restored = readReviewState(storageKey);
   const steps = [...form.querySelectorAll('.quiz-step')];
   const questions = [...form.querySelectorAll('.quiz-question')];
   const objective = questions.filter((question) => question.dataset.correct);
+  const hasPracticalQuestions = objective.length < questions.length;
   const count = form.querySelector('[data-quiz-count]');
   const progress = form.querySelector('[data-quiz-progress]');
   const result = form.querySelector('[data-quiz-result]');
@@ -2017,6 +2166,7 @@ function startReviewQuiz(form) {
 
   const isAnswered = (question) => Boolean(getAnswer(question).trim());
   let submitted = Boolean(restored.submitted) && questions.every(isAnswered);
+  copy.hidden = !hasPracticalQuestions;
   form.querySelector('[data-quiz-controls]').hidden = false;
   form.querySelector('[data-quiz-actions]').hidden = false;
 
@@ -2064,9 +2214,10 @@ function startReviewQuiz(form) {
         else if (submitted && option.value === answer) choice.dataset.evaluation = 'incorrect';
       }
     }
-    result.textContent = submitted
-      ? `${points} de ${objective.length} pontos nas objetivas. Copie suas respostas para corrigir as questões práticas no chat.`
-      : '';
+    const scoreSuffix = hasPracticalQuestions
+      ? ' nas objetivas. Copie suas respostas para corrigir as questões práticas no chat.'
+      : '.';
+    result.textContent = submitted ? `${points} de ${objective.length} pontos${scoreSuffix}` : '';
   }
 
   function goTo(index, scroll = false) {
@@ -2128,10 +2279,8 @@ function startReviewQuiz(form) {
   grade();
 }
 
-const reviewDeck = document.querySelector('[data-deck]');
-if (reviewDeck) startDeck(reviewDeck);
-const reviewQuiz = document.querySelector('[data-review-quiz]');
-if (reviewQuiz) startReviewQuiz(reviewQuiz);
+for (const deck of document.querySelectorAll('[data-deck]')) startDeck(deck);
+for (const quiz of document.querySelectorAll('[data-review-quiz]')) startReviewQuiz(quiz);
 </script>
 </body>
 </html>

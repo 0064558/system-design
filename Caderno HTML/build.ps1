@@ -5,6 +5,7 @@ $site = $PSScriptRoot
 $workspace = Split-Path $site -Parent
 $vault = (Get-Item -LiteralPath $workspace).Parent.Parent.FullName
 $sqlNotesFolder = '2 - Bancos de Dados/SQL'
+$queueNotesFolder = 'Queues (Filas)'
 $lessons = Get-Content -LiteralPath (Join-Path $site 'lessons.json') -Raw -Encoding utf8 | ConvertFrom-Json
 $utf8 = [System.Text.UTF8Encoding]::new($false)
 
@@ -38,18 +39,25 @@ folder,file,id,title
 Queues (Filas),1 - Message Queue,fila-de-mensagens,Fila de mensagens
 '@ | ConvertFrom-Csv
 
+$reviewNotes = @'
+folder,file,id
+Queues (Filas),Flashcards - Filas de Mensagens,flashcards-filas
+Queues (Filas),Quiz - Filas de Mensagens,quiz-filas
+'@ | ConvertFrom-Csv
+$noteLinks = $notes + $reviewNotes
+
 function Read-Note([string]$Folder, [string]$Name) {
     return [System.IO.File]::ReadAllText((Join-Path $workspace "$Folder/$Name.md")).Replace("`r`n", "`n")
 }
 
 function Convert-NoteLink([string]$Folder, [string]$Target, [string]$Label) {
     $targetName = ($Target -replace '\.md$', '') -replace '^\./', ''
-    $match = $notes.Where({ "$($_.folder)/$($_.file)" -eq $targetName -or $targetName.EndsWith("/$($_.folder)/$($_.file)") }, 'First')
+    $match = $noteLinks.Where({ "$($_.folder)/$($_.file)" -eq $targetName -or $targetName.EndsWith("/$($_.folder)/$($_.file)") }, 'First')
     if (-not $match) {
-        $match = $notes.Where({ $_.folder -eq $Folder -and $_.file -eq $targetName }, 'First')
+        $match = $noteLinks.Where({ $_.folder -eq $Folder -and $_.file -eq $targetName }, 'First')
     }
     if (-not $match) {
-        $match = $notes.Where({ $_.file -eq $targetName })
+        $match = $noteLinks.Where({ $_.file -eq $targetName })
     }
     if ([string]::IsNullOrEmpty($Label)) {
         $Label = ($targetName -split '/')[-1]
@@ -112,8 +120,8 @@ function Convert-Note([object]$Note) {
 "@
 }
 
-function Convert-Flashcards {
-    $markdown = Read-Note $sqlNotesFolder 'Flashcards - Bancos de Dados'
+function Convert-Flashcards([string]$Folder, [string]$Name, [string]$StorageKey) {
+    $markdown = Read-Note $Folder $Name
     $groups = foreach ($group in [regex]::Matches($markdown, '(?ms)^## ([^\n]+)\n(.*?)(?=^## |\z)')) {
         $topic = Escape-Html $group.Groups[1].Value
         $cards = foreach ($card in [regex]::Matches($group.Groups[2].Value, '(?m)^> \[!question\]- (.+)\n((?:>[^\n]*(?:\n|\z))+)')) {
@@ -128,13 +136,13 @@ function Convert-Flashcards {
 "@
         }
         $sources = foreach ($source in [regex]::Matches($group.Groups[2].Value, '\[\[([^\]|\n]+)(?:\|([^\]\n]+))?\]\]')) {
-            Convert-NoteLink $sqlNotesFolder $source.Groups[1].Value $source.Groups[2].Value
+            Convert-NoteLink $Folder $source.Groups[1].Value $source.Groups[2].Value
         }
         "<section class=`"card-group`" data-topic=`"$topic`"><h3 class=`"card-topic`">$topic</h3>$($cards -join "`n")<p class=`"card-sources`">$($sources -join ' · ')</p></section>"
     }
 
     return @"
-<div class="deck" data-deck>
+<div class="deck" data-deck="$StorageKey">
   <div class="study-bar" data-deck-controls hidden>
     <div class="study-meter"><output data-deck-count aria-live="polite"></output><progress data-deck-progress aria-label="Cartões lembrados" value="0" max="1"></progress></div>
     <div class="study-filters">
@@ -161,16 +169,16 @@ function Convert-Flashcards {
 "@
 }
 
-function Convert-Quiz {
-    $quiz, $correction = (Read-Note $sqlNotesFolder 'Quiz - Bancos de Dados') -split '(?m)^## Correção da tentativa enviada[ \t]*\n', 2
-    $answers = @{
-        'Modelo de dados' = @('B', 'Chaves estrangeiras protegem a integridade referencial e o JOIN reúne pedidos, itens, clientes e lojas.')
-        'Propriedades de uma transação' = @('D', 'Durabilidade é a garantia de que uma alteração confirmada sobrevive a falhas cobertas pelo banco.')
-        'Plano de execução' = @('A', 'EXPLAIN estima o plano. ANALYZE executa a consulta, e BUFFERS acrescenta as métricas de buffers.')
-        'Partições' = @('C', 'O grupo de um cliente é uma partição lógica. Uma unidade física pode hospedar vários desses grupos.')
-        'Processamento assíncrono' = @('B', 'Gravar a chave junto à alteração evita duplicidade. Confirmar a mensagem após o commit permite uma reentrega se houver falha antes da gravação.')
+function Convert-Quiz([string]$Folder, [string]$Name, [string]$StorageKey, [hashtable]$Answers = @{}) {
+    $quiz, $appendixTitle, $appendix = (Read-Note $Folder $Name) -split '(?m)^## (Correção da tentativa enviada|Gabarito)[ \t]*\n', 2
+    $answerKey = @{}
+    if ($appendixTitle -eq 'Gabarito') {
+        foreach ($entry in [regex]::Matches($appendix, '(?m)^> - \*\*(\d+)-([A-D])\.\*\* (.+)$')) {
+            $answerKey[$entry.Groups[1].Value] = @($entry.Groups[2].Value, $entry.Groups[3].Value)
+        }
     }
     $questionBlocks = [regex]::Matches($quiz, '(?ms)^### (\d+)\. ([^\n]+)\n+(.*?)(?=^#{2,3} |\z)')
+    $objectiveCount = 0
     $questions = foreach ($match in $questionBlocks) {
         $number = $match.Groups[1].Value
         $title = $match.Groups[2].Value
@@ -183,8 +191,9 @@ function Convert-Quiz {
         $fields = "<label class=`"quiz-writing`">Sua resposta<textarea name=`"question-$number`" rows=`"5`"></textarea></label>"
         $scoring = ''
         if ($options.Count) {
+            $objectiveCount++
             $type = 'Múltipla escolha · 1 ponto'
-            $rubric = $answers[$title]
+            $rubric = $answerKey[$number] ?? $Answers[$title]
             $letters = foreach ($option in $options) { $option.Groups[1].Value }
             if (-not $rubric -or $rubric[0] -notin $letters) {
                 throw "Questão objetiva sem gabarito válido: $title"
@@ -212,18 +221,24 @@ function Convert-Quiz {
         $number = $match.Groups[1].Value
         "<button class=`"quiz-step`" type=`"button`" aria-label=`"Questão $number`">$number</button>"
     }
-    $correctionHtml = if ($correction) {
+    $correctionHtml = if ($appendixTitle -eq 'Correção da tentativa enviada') {
         @"
 <details class="topic">
   <summary>Correção da tentativa enviada</summary>
-  <div class="note-body">$(Convert-Markdown $correction)</div>
+  <div class="note-body">$(Convert-Markdown $appendix)</div>
 </details>
 "@
     }
+    $practicalPoints = ($questionBlocks.Count - $objectiveCount) * 2
+    $intro = if ($practicalPoints) {
+        "Responda no seu ritmo. As objetivas valem $objectiveCount pontos e as práticas, $practicalPoints."
+    } else {
+        'Escolha uma alternativa por questão. Cada acerto vale 1 ponto.'
+    }
     return @"
 $correctionHtml
-<form class="review-quiz" data-review-quiz>
-  <p class="quiz-intro">Responda no seu ritmo. As objetivas valem 5 pontos e as práticas, 20.</p>
+<form class="review-quiz" data-review-quiz="$StorageKey">
+  <p class="quiz-intro">$intro</p>
   <div class="study-bar" data-quiz-controls hidden>
     <div class="study-meter"><output data-quiz-count aria-live="polite"></output><progress data-quiz-progress aria-label="Questões respondidas" value="0" max="$($questionBlocks.Count)"></progress></div>
     <nav class="quiz-steps" aria-label="Questões do quiz">$($steps -join "`n")</nav>
@@ -320,10 +335,21 @@ $noteGroups = foreach ($folder in ($notes.folder | Select-Object -Unique)) {
 $reference = Get-Content -LiteralPath (Join-Path $site 'reference/bancos-de-dados.md') -Raw -Encoding utf8
 $referenceInner = $reference -replace '\A# [^\r\n]+\s*', '' -replace '(?m)^## ', '### '
 $referenceHtml = Convert-Markdown $referenceInner
-$quizHtml = Convert-Quiz
-$flashcardsHtml = Convert-Flashcards
+$databaseAnswers = @{
+    'Modelo de dados' = @('B', 'Chaves estrangeiras protegem a integridade referencial e o JOIN reúne pedidos, itens, clientes e lojas.')
+    'Propriedades de uma transação' = @('D', 'Durabilidade é a garantia de que uma alteração confirmada sobrevive a falhas cobertas pelo banco.')
+    'Plano de execução' = @('A', 'EXPLAIN estima o plano. ANALYZE executa a consulta, e BUFFERS acrescenta as métricas de buffers.')
+    'Partições' = @('C', 'O grupo de um cliente é uma partição lógica. Uma unidade física pode hospedar vários desses grupos.')
+    'Processamento assíncrono' = @('B', 'Gravar a chave junto à alteração evita duplicidade. Confirmar a mensagem após o commit permite uma reentrega se houver falha antes da gravação.')
+}
+$quizHtml = Convert-Quiz $sqlNotesFolder 'Quiz - Bancos de Dados' 'system-design:quiz:v1' $databaseAnswers
+$flashcardsHtml = Convert-Flashcards $sqlNotesFolder 'Flashcards - Bancos de Dados' 'system-design:flashcards:v1'
+$queueQuizHtml = Convert-Quiz $queueNotesFolder 'Quiz - Filas de Mensagens' 'system-design:quiz:filas:v1'
+$queueFlashcardsHtml = Convert-Flashcards $queueNotesFolder 'Flashcards - Filas de Mensagens' 'system-design:flashcards:filas:v1'
 $cardCount = [regex]::Matches($flashcardsHtml, 'class="flashcard"').Count
 $questionCount = [regex]::Matches($quizHtml, 'class="quiz-question"').Count
+$queueCardCount = [regex]::Matches($queueFlashcardsHtml, 'class="flashcard"').Count
+$queueQuestionCount = [regex]::Matches($queueQuizHtml, 'class="quiz-question"').Count
 $lessonCards = foreach ($lesson in $lessons) {
     "<a class=`"lesson-card`" href=`"#$($lesson.id)`"><span>$(Escape-Html $lesson.title)</span><p>$(Escape-Html $lesson.summary)</p></a>"
 }
@@ -377,8 +403,12 @@ $main = @"
 
       <section id="revisao" class="panel" aria-labelledby="titulo-revisao">
         <h2 id="titulo-revisao">Revisão</h2>
+        <h3 class="note-group">Bancos de dados</h3>
         <details class="topic" id="flashcards"><summary>Flashcards · $cardCount cartões</summary><div class="note-body">$flashcardsHtml</div></details>
         <details class="topic" id="quiz"><summary>Quiz · $questionCount questões</summary><div class="note-body">$quizHtml</div></details>
+        <h3 class="note-group">Filas de mensagens</h3>
+        <details class="topic" id="flashcards-filas"><summary>Flashcards · $queueCardCount cartões</summary><div class="note-body">$queueFlashcardsHtml</div></details>
+        <details class="topic" id="quiz-filas"><summary>Quiz · $queueQuestionCount questões</summary><div class="note-body">$queueQuizHtml</div></details>
       </section>
     </div>
   </div>
