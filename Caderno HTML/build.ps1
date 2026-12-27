@@ -35,6 +35,7 @@ folder,file,id,title
 2 - Bancos de Dados/SQL,8 - Locks Pessimistas e Otimistas,locks,Locks pessimistas e otimistas
 2 - Bancos de Dados/SQL,9 - Federation,federacao,Federação e home region
 2 - Bancos de Dados/NoSQL,1 - SQL vs NoSQL,nosql,SQL vs NoSQL e padrões de acesso
+Queues (Filas),1 - Message Queue,fila-de-mensagens,Fila de mensagens
 '@ | ConvertFrom-Csv
 
 function Read-Note([string]$Folder, [string]$Name) {
@@ -336,7 +337,7 @@ $main = @"
     <div>
       <span class="eyebrow">Anotações do curso de Augusto Galego</span>
       <h1 id="titulo">System Design</h1>
-      <p>Da primeira requisição às decisões de arquitetura de bancos de dados.</p>
+      <p>Anotações sobre requisições, bancos de dados e filas de mensagens.</p>
       <a class="button" href="#anotacoes">Explorar anotações</a>
     </div>
     <figure class="hero-figure">
